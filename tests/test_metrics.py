@@ -47,3 +47,32 @@ def test_tearsheet_is_string(returns):
 
 def test_metrics_registered():
     assert m.ModuleRegistry.is_available("metrics")
+
+
+def test_compare_with_dict(returns):
+    table = m.compare({"strat_a": returns, "strat_b": returns * 0.5})
+    assert isinstance(table, pd.DataFrame)
+    assert list(table.columns) == ["strat_a", "strat_b"]
+    assert "sharpe_ratio" in table.index
+
+
+def test_compare_with_dataframe(returns):
+    frame = pd.DataFrame({"a": returns, "b": returns * 1.2})
+    table = m.compare(frame)
+    assert list(table.columns) == ["a", "b"]
+    assert "total_return" in table.index
+
+
+def test_rolling_sharpe_shape_and_warmup(returns):
+    rs = m.rolling_sharpe(returns, window=63)
+    assert isinstance(rs, pd.Series)
+    assert len(rs) == len(returns)
+    # The first window minus one points have no full window, so they are NaN.
+    assert rs.iloc[:62].isna().all()
+    assert rs.iloc[63:].notna().any()
+
+
+def test_rolling_sharpe_flat_window_no_inf():
+    flat = pd.Series([0.0] * 100)
+    rs = m.rolling_sharpe(flat, window=20)
+    assert not np.isinf(rs.fillna(0.0)).any()

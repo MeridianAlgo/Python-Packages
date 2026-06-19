@@ -792,7 +792,8 @@ class HierarchicalRiskParityOptimizer(BaseOptimizer):
             j = df0.values - num_items
             sort_ix[i] = link[j, 0]
             df0 = pd.Series(link[j, 1], index=i + 1)
-            sort_ix = sort_ix.append(df0).sort_index()
+            # pd.Series.append was removed in pandas 2.0, concat is the replacement
+            sort_ix = pd.concat([sort_ix, df0]).sort_index()
             sort_ix.index = range(sort_ix.shape[0])
 
         return sort_ix.astype(int).values

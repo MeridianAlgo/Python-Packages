@@ -88,6 +88,9 @@ class RealizedVolatility:
         trading_days : int
             Trading days per year for annualization
         """
+        # Accept any capitalization (open/OPEN/Open) by normalizing the OHLCV
+        # column names to title case.
+        ohlcv = ohlcv.rename(columns={c: str(c).capitalize() for c in ohlcv.columns})
         required = {"Open", "High", "Low", "Close"}
         missing = required - set(ohlcv.columns)
         if missing:

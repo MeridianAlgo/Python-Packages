@@ -1,32 +1,33 @@
 # MeridianAlgo Documentation
 
-The complete quantitative finance platform for Python — portfolio optimization,
-risk management, derivatives pricing, backtesting, machine learning, execution
-algorithms, fixed income, credit risk, volatility modeling, and Monte Carlo.
+MeridianAlgo is a Python library for quantitative finance and algorithmic trading. It covers the full stack a quant desk works with. That means portfolio optimization, risk management, derivatives pricing, backtesting, credit risk, volatility modeling, Monte Carlo simulation, portfolio insurance, machine learning for signals, execution algorithms, fixed income analytics, and market microstructure.
 
-## Table of Contents
+Every example in these docs was run against a live install before it was published. If a snippet is here, it works.
 
-- [Installation Guide](installation.md)
-- [Quick Start Guide](quickstart.md)
-- [API Reference](API_REFERENCE.md)
-  - [Technical Indicators](api/technical_indicators.md)
-  - [Portfolio Management](api/portfolio_management.md)
-- [Performance Benchmarks](benchmarks.md)
+## Table of contents
+
+- [Installation guide](installation.md)
+- [Quick start guide](quickstart.md)
+- [API reference](API_REFERENCE.md)
+  - [Technical indicators](api/technical_indicators.md)
+  - [Portfolio management](api/portfolio_management.md)
+- [Performance benchmarks](benchmarks.md)
+- [Test results](TEST_RESULTS.md)
 - [Changelog](https://github.com/MeridianAlgo/Python-Packages/blob/main/CHANGELOG.md)
 - [Contributing](https://github.com/MeridianAlgo/Python-Packages/blob/main/CONTRIBUTING.md)
 
-## What is MeridianAlgo?
+## What is MeridianAlgo
 
-MeridianAlgo is a comprehensive Python library for quantitative finance,
-algorithmic trading, and statistical analysis. It provides a single toolkit for:
+MeridianAlgo is a comprehensive Python library for quantitative finance, algorithmic trading, and statistical analysis. It gives you a single toolkit for the work below.
 
-- **Technical Analysis**: 40+ indicators including RSI, MACD, Bollinger Bands, ADX, Ichimoku
-- **Portfolio Management**: Mean-Variance, Black-Litterman, Risk Parity, HRP, Kelly Criterion
-- **Risk Analysis**: VaR, CVaR, stress testing, scenario analysis, risk budgeting
-- **Derivatives**: Black-Scholes, Greeks, implied volatility, binomial trees, exotics
-- **Volatility & Monte Carlo**: GARCH, realized volatility, GBM, Heston, jump diffusion
-- **Machine Learning**: LSTM models, walk-forward validation, feature engineering
-- **Execution & Microstructure**: VWAP, TWAP, POV, implementation shortfall, order book analytics
+- Technical analysis with more than forty indicators including RSI, MACD, Bollinger Bands, ATR, and ADX
+- Portfolio management with mean variance, Black Litterman, risk parity, HRP, Kelly criterion, and CPPI
+- Risk analysis with VaR, CVaR, stress testing, scenario analysis, and risk budgeting
+- Derivatives pricing with Black Scholes, greeks, implied volatility, and exotics
+- Volatility and Monte Carlo with GARCH, realized volatility, GBM, Heston, and jump diffusion
+- Credit risk with the Merton model, CDS pricing, Z spread, and expected loss
+- Machine learning with LSTM models, walk forward validation, and feature engineering
+- Execution and microstructure with VWAP, TWAP, POV, implementation shortfall, and order book analytics
 
 ## Installation
 
@@ -34,61 +35,56 @@ algorithmic trading, and statistical analysis. It provides a single toolkit for:
 # Core install
 pip install meridianalgo
 
-# With machine-learning extras (scikit-learn, torch, statsmodels, hmmlearn)
+# With machine learning extras (scikit-learn, torch, statsmodels, hmmlearn)
 pip install "meridianalgo[ml]"
 
 # Everything
 pip install "meridianalgo[all]"
 ```
 
-The core install is dependency-light and imports cleanly on its own. Heavier
-capabilities (ML, convex optimization, GARCH, alternative data providers) live
-behind optional extras — see [installation.md](installation.md) for the full list.
+Requires Python 3.10 or newer. The core library runs on numpy, pandas, and scipy alone. Heavier capabilities such as the machine learning models, convex solvers, and maximum likelihood GARCH live behind optional extras. See [installation.md](installation.md) for the full list.
 
-## Quick Start
+## Quick start
 
 ```python
 import meridianalgo as ma
 
-# Market data
-data = ma.get_market_data(['AAPL', 'MSFT', 'GOOGL'], start_date='2023-01-01')
-returns = data.pct_change().dropna()
+# Top level convenience metrics on a return series
+sharpe = ma.calculate_sharpe_ratio(returns)
+sortino = ma.calculate_sortino_ratio(returns)
+max_dd = ma.calculate_max_drawdown(returns)
+cvar_95 = ma.calculate_expected_shortfall(returns)
 
-# Technical indicators
-rsi = ma.calculate_rsi(data['AAPL'], period=14)
-macd_line, signal_line, histogram = ma.calculate_macd(data['AAPL'])
-
-# Portfolio optimization
-optimizer = ma.PortfolioOptimizer(returns)
-result = optimizer.optimize_portfolio(method='sharpe')
-
-# Risk analysis
-var = ma.VaRCalculator(returns['AAPL']).value_at_risk(confidence=0.95, method='historical')
-
-# One-call performance summary
-stats = ma.summary_stats(returns['AAPL'])
-print(ma.tearsheet(returns['AAPL']))
+# One call summary of around 28 metrics plus a formatted text report
+stats = ma.summary_stats(returns)
+print(ma.tearsheet(returns))
 ```
 
-## Module Availability
+For a fuller walk through of portfolio optimization, risk, and the rest of the modules see the [quick start guide](quickstart.md).
 
-Every module loads behind a registry so the package imports even when an optional
-dependency is missing. Check what is available at runtime:
+## Module overview
 
-```python
-import meridianalgo as ma
-print(ma.ModuleRegistry.status())
-```
+| Module | Key classes and functions |
+|---|---|
+| `portfolio` | `MeanVariance`, `HierarchicalRiskParity`, `RiskParity`, `BlackLitterman`, `KellyCriterion` |
+| `portfolio.insurance` | `CPPI`, `TimeInvariantCPPI` |
+| `risk` | `RiskAnalyzer`, `VaRCalculator`, `CVaRCalculator`, `StressTesting`, `RiskBudgeting` |
+| `credit` | `MertonModel`, `CreditDefaultSwap`, `CreditRiskAnalyzer`, `ZSpreadCalculator` |
+| `volatility` | `GARCHModel`, `RealizedVolatility`, `VolatilityForecaster`, `VolatilityRegimeDetector` |
+| `monte_carlo` | `GeometricBrownianMotion`, `HestonModel`, `JumpDiffusionModel`, `CIRModel` |
+| `derivatives` | `BlackScholes`, `GreeksCalculator`, `ImpliedVolatility`, `OptionChain` |
+| `fixed_income` | `BondPricer`, `YieldCurve`, `CreditSpreadAnalyzer` |
+| `backtesting` | `BacktestEngine`, `Strategy`, `Backtest` |
+| `ml` | `LSTMPredictor`, `WalkForwardValidator`, `FeatureEngineer`, `ModelSelector` |
+| `execution` | `VWAP`, `TWAP`, `POV`, `ImplementationShortfall` |
+| `analytics` | `PerformanceAnalyzer`, `BenchmarkAnalytics`, `ActiveShare`, `BrinsonAttribution` |
+| `quant` | `StatisticalArbitrage`, `RegimeDetector`, `MarketMicrostructure` |
+| `signals` | `RSI`, `MACD`, `BollingerBands`, and more than forty indicators |
 
 ## License
 
-MIT License — see [LICENSE](../LICENSE).
+MIT License. See [LICENSE](../LICENSE).
 
 ## Acknowledgments
 
-Built on NumPy, Pandas, SciPy, scikit-learn, and PyTorch, and inspired by
-quantitative finance best practices.
-
----
-
-**MeridianAlgo** — Empowering quantitative finance with professional-grade tooling.
+Built on numpy, pandas, and scipy at the core, with scikit learn and PyTorch behind the optional extras.

@@ -4,8 +4,16 @@ MeridianAlgo Signals Module
 Comprehensive technical indicators and signal generation for trading strategies.
 """
 
-from .evaluation import SignalEvaluator
-from .generator import SignalGenerator, TechnicalAnalyzer
+# Indicators are pure numpy/pandas and must always import. SignalEvaluator and
+# SignalGenerator depend on optional extras (sklearn via quant), so we guard
+# them and let the indicators load even when those extras are absent.
+# ponytail: try/except gate, drop it once quant stops importing sklearn at module top
+try:
+    from .evaluation import SignalEvaluator
+    from .generator import SignalGenerator, TechnicalAnalyzer
+except ImportError:
+    SignalEvaluator = SignalGenerator = TechnicalAnalyzer = None
+
 from .indicators import (  # Trend Indicators; Momentum Indicators; Volatility Indicators; Volume Indicators; Support/Resistance
     ADX,
     ALMA,

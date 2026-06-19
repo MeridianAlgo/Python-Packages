@@ -12,11 +12,12 @@ Example:
 
 from typing import Optional, Union
 
+import numpy as np
 import pandas as pd
 
 from .analytics.performance import PerformanceAnalyzer
 
-__all__ = ["summary_stats", "tearsheet"]
+__all__ = ["summary_stats", "tearsheet", "compare", "rolling_sharpe"]
 
 
 def summary_stats(
@@ -83,3 +84,63 @@ def tearsheet(
             shown = str(value)
         lines.append(f"{label:<{width}}  {shown:>12}")
     return "\n".join(lines)
+
+
+def compare(
+    strategies: Union[pd.DataFrame, dict],
+    benchmark: Optional[pd.Series] = None,
+    risk_free_rate: float = 0.0,
+    periods_per_year: int = 252,
+) -> pd.DataFrame:
+    """Tabulate summary statistics for several return series side by side.
+
+    Args:
+        strategies: Either a DataFrame whose columns are return series, or a
+            mapping of name to a returns Series.
+        benchmark: Optional benchmark returns applied to every strategy.
+        risk_free_rate: Annual risk-free rate.
+        periods_per_year: Periods per year (252 for daily data).
+
+    Returns:
+        DataFrame indexed by metric name, one column per strategy.
+    """
+    if isinstance(strategies, pd.DataFrame):
+        items = {col: strategies[col] for col in strategies.columns}
+    else:
+        items = dict(strategies)
+    columns = {
+        name: summary_stats(
+            series,
+            benchmark=benchmark,
+            risk_free_rate=risk_free_rate,
+            periods_per_year=periods_per_year,
+        )
+        for name, series in items.items()
+    }
+    return pd.DataFrame(columns)
+
+
+def rolling_sharpe(
+    returns: pd.Series,
+    window: int = 63,
+    risk_free_rate: float = 0.0,
+    periods_per_year: int = 252,
+) -> pd.Series:
+    """Annualized Sharpe ratio computed over a rolling window.
+
+    Args:
+        returns: Periodic returns (decimal).
+        window: Number of periods in each rolling window.
+        risk_free_rate: Annual risk-free rate.
+        periods_per_year: Periods per year (252 for daily data).
+
+    Returns:
+        Series of annualized rolling Sharpe ratios, NaN for the warmup window.
+    """
+    rf_per_period = risk_free_rate / periods_per_year
+    excess = returns - rf_per_period
+    mean = excess.rolling(window).mean()
+    std = excess.rolling(window).std()
+    # Guard a flat window so a zero standard deviation yields NaN, not infinity.
+    sharpe = mean / std.replace(0.0, np.nan)
+    return sharpe * np.sqrt(periods_per_year)

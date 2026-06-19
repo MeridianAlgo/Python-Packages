@@ -2,26 +2,29 @@
 
 Complete installation guide for MeridianAlgo.
 
-##  System Requirements
+## System requirements
 
-### Python Version
-- **Python 3.10+** (tested on 3.10, 3.11, 3.12)
-- **Python 3.11+** recommended for best performance
+### Python version
 
-### Operating Systems
-- **Windows** 10/11
-- **macOS** 10.14+
-- **Linux** (Ubuntu 18.04+, CentOS 7+, etc.)
+- Python 3.10 or newer, tested on 3.10, 3.11, and 3.12
+- Python 3.11 or newer recommended for best performance
 
-### Hardware Requirements
-- **CPU**: 2+ cores recommended
-- **RAM**: 4GB+ recommended (8GB+ for large datasets)
-- **Storage**: 1GB+ free space
-- **GPU**: Optional but recommended for ML features (NVIDIA CUDA, AMD ROCm, Apple MPS)
+### Operating systems
 
-##  Quick Installation
+- Windows 10 and 11
+- macOS 10.14 or newer
+- Linux, for example Ubuntu 18.04 or newer and CentOS 7 or newer
 
-### Basic Installation
+### Hardware
+
+- CPU with 2 or more cores recommended
+- RAM of 4 GB or more, 8 GB or more for large datasets
+- Storage of 1 GB or more free space
+- GPU is optional but helps for ML features, NVIDIA CUDA, AMD ROCm, or Apple MPS
+
+## Quick installation
+
+### Basic installation
 
 ```bash
 # Install MeridianAlgo
@@ -31,7 +34,9 @@ pip install meridianalgo
 python -c "import meridianalgo; print(meridianalgo.__version__)"
 ```
 
-### Installation with Optional Dependencies
+The core library runs on numpy, pandas, and scipy alone.
+
+### Installation with optional dependencies
 
 ```bash
 # Install with all optional dependencies
@@ -46,13 +51,11 @@ pip install "meridianalgo[distributed]"   # ray, dask
 pip install "meridianalgo[dev]"           # test and lint tooling
 ```
 
-The core install imports cleanly without any of these extras; modules that need
-an optional dependency report as unavailable via `meridianalgo.ModuleRegistry`
-until the matching group is installed.
+The core install imports cleanly without any of these extras. The extras unlock the machine learning models, convex solvers, and maximum likelihood GARCH. Modules that need an optional dependency stay unavailable until the matching group is installed, and the rest of the library keeps working.
 
-##  Detailed Installation
+## Detailed installation
 
-### 1. Create Virtual Environment (Recommended)
+### 1. Create a virtual environment, recommended
 
 ```bash
 # Create virtual environment
@@ -61,22 +64,11 @@ python -m venv meridianalgo_env
 # Activate virtual environment
 # Windows
 meridianalgo_env\Scripts\activate
-# macOS/Linux
+# macOS and Linux
 source meridianalgo_env/bin/activate
 ```
 
-### 2. Install Dependencies
-
-```bash
-# Core dependencies
-pip install "numpy>=2.0.0" "pandas>=2.2.0" "scipy>=1.12.0"
-pip install "yfinance>=0.2.40" "matplotlib>=3.8.0" "seaborn>=0.13.0" "ta>=0.11.0"
-
-# Optional ML dependencies
-pip install "scikit-learn>=1.4.0" "torch>=2.2.0" "statsmodels>=0.14.1"
-```
-
-### 3. Install MeridianAlgo
+### 2. Install MeridianAlgo
 
 ```bash
 # Install from PyPI
@@ -88,9 +80,9 @@ cd Python-Packages
 pip install -e .
 ```
 
-##  Development Installation
+## Development installation
 
-For developers who want to contribute or modify the source code:
+For developers who want to contribute or modify the source code.
 
 ```bash
 # Clone repository
@@ -101,15 +93,15 @@ cd Python-Packages
 pip install -e .
 
 # Install development dependencies
-pip install -r dev-requirements.txt
+pip install "meridianalgo[dev]"
 
 # Run tests
 pytest tests/
 ```
 
-##  Conda Installation
+## Conda installation
 
-If you prefer using Conda:
+If you prefer using Conda.
 
 ```bash
 # Create conda environment
@@ -118,16 +110,16 @@ conda create -n meridianalgo python=3.12
 # Activate environment
 conda activate meridianalgo
 
-# Install dependencies
-conda install numpy pandas scipy scikit-learn matplotlib seaborn
+# Install the core scientific stack with conda
+conda install numpy pandas scipy
 
-# Install MeridianAlgo
+# Install MeridianAlgo with pip
 pip install meridianalgo
 ```
 
-##  Docker Installation
+## Docker installation
 
-For containerized deployment:
+For containerized deployment.
 
 ```dockerfile
 # Dockerfile
@@ -140,10 +132,7 @@ RUN apt-get update && apt-get install -y \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Python dependencies
-RUN pip install --no-cache-dir \
-    numpy pandas scipy scikit-learn \
-    yfinance matplotlib seaborn \
-    meridianalgo
+RUN pip install --no-cache-dir meridianalgo
 
 # Set working directory
 WORKDIR /app
@@ -155,38 +144,33 @@ COPY . .
 CMD ["python", "your_script.py"]
 ```
 
-##  Verification
+## Verification
 
-After installation, verify everything is working:
+After installation, verify everything is working with APIs that run in the base install.
 
 ```python
-# Test basic import
+# Check the version
+import pandas as pd
 import meridianalgo as ma
-print(f"MeridianAlgo version: {ma.__version__}")
+print(f"MeridianAlgo version {ma.__version__}")
 
-# Test core functionality
-data = ma.get_market_data(['AAPL'], start_date='2023-01-01', end_date='2023-01-31')
-print(f"Data shape: {data.shape}")
+# Technical indicators, base install, no extras
+prices = pd.Series([100, 101, 102, 101, 103, 104, 103, 105])
+rsi = ma.RSI(prices, period=4)
+print(f"RSI calculated, {len(rsi.dropna())} values")
 
-# Test technical indicators
-from meridianalgo.signals.indicators import RSI
-rsi = RSI(data['AAPL'], period=14)
-print(f"RSI calculated: {len(rsi.dropna())} values")
+# Top level performance metrics
+returns = prices.pct_change().dropna()
+print(f"Sharpe ratio {ma.calculate_sharpe_ratio(returns):.4f}")
 
-# Test portfolio optimization
-returns = data.pct_change().dropna()
-optimizer = ma.PortfolioOptimizer(returns)
-result = optimizer.optimize_portfolio(method='sharpe')
-print(f"Portfolio optimization successful: {result['sharpe_ratio']:.2f}")
-
-print("All checks passed! MeridianAlgo is working correctly.")
+print("All checks passed. MeridianAlgo is working correctly.")
 ```
 
-##  Troubleshooting
+## Troubleshooting
 
-### Common Issues
+### Common issues
 
-#### 1. Import Errors
+#### 1. Import errors
 
 ```bash
 # If you get import errors, try reinstalling
@@ -197,59 +181,39 @@ pip install meridianalgo
 pip install --force-reinstall meridianalgo
 ```
 
-#### 2. PyTorch Installation Issues
+#### 2. PyTorch installation issues
 
 ```bash
-# For CPU-only PyTorch
+# For CPU only PyTorch
 pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cpu
 
-# For CUDA (if you have NVIDIA GPU)
+# For CUDA if you have an NVIDIA GPU
 pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu118
 ```
 
-#### 3. yfinance Issues
-
-```bash
-# Update yfinance
-pip install --upgrade yfinance
-
-# If still having issues, try:
-pip install yfinance==0.2.18
-```
-
-#### 4. Memory Issues
+#### 3. Memory issues
 
 ```python
-# For large datasets, use chunking
+# For large datasets, process the data in chunks
 import pandas as pd
 
-# Process data in chunks
 chunk_size = 1000
-for chunk in pd.read_csv('large_data.csv', chunksize=chunk_size):
+for chunk in pd.read_csv("large_data.csv", chunksize=chunk_size):
     # Process chunk
     pass
 ```
 
-### Platform-Specific Issues
+### Platform specific issues
 
 #### Windows
 
-```bash
-# If you get Microsoft Visual C++ errors
-# Install Microsoft C++ Build Tools
-# Or use conda instead of pip
-conda install -c conda-forge meridianalgo
-```
+If you get Microsoft Visual C++ errors, install the Microsoft C++ Build Tools, or use conda instead of pip.
 
 #### macOS
 
 ```bash
-# If you get compilation errors
-# Install Xcode command line tools
+# If you get compilation errors, install the Xcode command line tools
 xcode-select --install
-
-# Or use conda
-conda install -c conda-forge meridianalgo
 ```
 
 #### Linux
@@ -259,51 +223,14 @@ conda install -c conda-forge meridianalgo
 sudo apt-get update
 sudo apt-get install build-essential
 
-# For Ubuntu/Debian
+# For Ubuntu and Debian
 sudo apt-get install python3-dev
 
-# For CentOS/RHEL
+# For CentOS and RHEL
 sudo yum install python3-devel
 ```
 
-##  Performance Optimization
-
-### 1. Enable Multi-threading
-
-```python
-import numpy as np
-import pandas as pd
-
-# Set number of threads
-import os
-os.environ['OMP_NUM_THREADS'] = '4'
-os.environ['MKL_NUM_THREADS'] = '4'
-```
-
-### 2. Use Efficient Data Types
-
-```python
-# Use appropriate data types
-df = df.astype({
-    'price': 'float32',
-    'volume': 'int32',
-    'date': 'datetime64[ns]'
-})
-```
-
-### 3. GPU Acceleration (Optional)
-
-```python
-# Check if CUDA is available
-import torch
-if torch.cuda.is_available():
-    print(f"CUDA available: {torch.cuda.get_device_name(0)}")
-    device = torch.device('cuda')
-else:
-    device = torch.device('cpu')
-```
-
-##  Updating
+## Updating
 
 ```bash
 # Update to latest version
@@ -313,30 +240,26 @@ pip install --upgrade meridianalgo
 python -c "import meridianalgo; print(meridianalgo.__version__)"
 ```
 
-##  Uninstallation
+## Uninstallation
 
 ```bash
 # Uninstall MeridianAlgo
 pip uninstall meridianalgo
-
-# Remove all dependencies (be careful!)
-pip uninstall numpy pandas scipy scikit-learn yfinance matplotlib seaborn torch
 ```
 
-##  Support
+## Support
 
-If you encounter issues:
+If you encounter issues, here is the order that usually helps.
 
-1. **Check the [FAQ](faq.md)** for common solutions
-2. **Search [GitHub Issues](https://github.com/MeridianAlgo/Python-Packages/issues)** for similar problems
-3. **Create a new issue** with detailed error information
-4. **Join [GitHub Discussions](https://github.com/MeridianAlgo/Python-Packages/discussions)** for community help
+1. Search [GitHub Issues](https://github.com/MeridianAlgo/Python-Packages/issues) for similar problems
+2. Create a new issue with detailed error information
+3. Join [GitHub Discussions](https://github.com/MeridianAlgo/Python-Packages/discussions) for community help
 
-##  Next Steps
+## Next steps
 
-After successful installation:
+After a successful installation, here is where to go.
 
-1. **Read the [Quick Start Guide](quickstart.md)** to get started
-2. **Explore the [API Reference](api/)** for detailed documentation
-3. **Try the [Examples](examples/)** for practical use cases
-4. **Check out [Performance Benchmarks](benchmarks.md)** for optimization tips
+1. Read the [Quick start guide](quickstart.md) to get started
+2. Explore the [API reference](API_REFERENCE.md) for detailed documentation
+3. Try the per module snippets in the [module guide](MODULES.md)
+4. Check the [Performance benchmarks](benchmarks.md) for optimization tips

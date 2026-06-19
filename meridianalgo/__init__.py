@@ -1,5 +1,5 @@
 """
-MeridianAlgo v7.2.0 - The Complete Quantitative Finance Platform
+MeridianAlgo v7.2.1 - The Complete Quantitative Finance Platform
 
 Institutional-grade Python library for quantitative finance covering portfolio
 optimization, risk management, derivatives pricing, backtesting, machine learning,
@@ -7,7 +7,7 @@ statistical arbitrage, execution algorithms, fixed income analytics, credit risk
 volatility modeling, Monte Carlo simulation, and portfolio insurance.
 """
 
-__version__ = "7.2.0"
+__version__ = "7.2.1"
 
 from typing import Any, Dict
 
@@ -276,7 +276,7 @@ except ImportError as e:
 
 # Top-level metrics helpers
 try:
-    from .metrics import summary_stats, tearsheet
+    from .metrics import compare, rolling_sharpe, summary_stats, tearsheet
 
     ModuleRegistry.register("metrics", True)
 except ImportError as e:
@@ -292,6 +292,17 @@ try:
 except ImportError as e:
     _INDICATOR_NAMES = []
     ModuleRegistry.register("technical_indicators", False, str(e))
+
+# VWAP exists both as an execution algorithm and as a volume indicator. The star
+# import above clobbers the execution class, so re-bind it. The indicator stays
+# reachable as meridianalgo.signals.indicators.VWAP.
+try:
+    from .execution import VWAP  # noqa: F811
+
+    if "VWAP" in _INDICATOR_NAMES:
+        _INDICATOR_NAMES.remove("VWAP")
+except ImportError:
+    pass
 
 # ============================================================================
 # ALIASES — backward-compatible and README-documented shortcuts
@@ -413,6 +424,8 @@ __all__ = [
     # Metrics helpers
     "summary_stats",
     "tearsheet",
+    "compare",
+    "rolling_sharpe",
     # Registry
     "ModuleRegistry",
 ]

@@ -1,6 +1,6 @@
 # Quick Start Guide
 
-Get up and running with MeridianAlgo in minutes.
+Get up and running with MeridianAlgo in minutes. Every snippet here matches the live API.
 
 ## Installation
 
@@ -11,113 +11,132 @@ pip install meridianalgo
 python -c "import meridianalgo; print(meridianalgo.__version__)"
 ```
 
-For machine learning, optimization, or volatility extras, install the matching
-group (see [installation.md](installation.md)):
+Requires Python 3.10 or newer. For machine learning, optimization, or volatility extras, install the matching group. See [installation.md](installation.md) for the full list.
 
 ```bash
 pip install "meridianalgo[ml]"
 ```
 
-## Basic Usage
+## Top level metrics
 
-### 1. Import the library
-
-```python
-import meridianalgo as ma
-from meridianalgo.signals.indicators import RSI, MACD, SMA, EMA, BollingerBands
-```
-
-### 2. Get market data
-
-```python
-data = ma.get_market_data(['AAPL', 'MSFT', 'GOOGL'], start_date='2023-01-01')
-returns = data.pct_change().dropna()
-print(f"Retrieved {data.shape[1]} tickers, {data.shape[0]} rows")
-```
-
-### 3. Technical analysis
-
-```python
-close = data['AAPL']
-
-rsi = RSI(close, period=14)
-macd_line, signal_line, histogram = MACD(close)
-sma_20 = SMA(close, 20)
-bb_upper, bb_middle, bb_lower = BollingerBands(close)
-
-print(f"RSI: {rsi.iloc[-1]:.2f}")
-print(f"MACD: {macd_line.iloc[-1]:.4f}")
-```
-
-The top-level shortcuts `ma.calculate_rsi` and `ma.calculate_macd` are also
-available; the full indicator set lives in `meridianalgo.signals.indicators`.
-
-### 4. Portfolio optimization
-
-```python
-optimizer = ma.PortfolioOptimizer(returns)
-result = optimizer.optimize_portfolio(method='sharpe')
-
-print(f"Weights: {result['weights']}")
-print(f"Expected return: {result['return']:.2%}")
-print(f"Volatility: {result['volatility']:.2%}")
-print(f"Sharpe ratio: {result['sharpe_ratio']:.2f}")
-```
-
-### 5. Risk analysis
-
-```python
-portfolio_returns = returns.mean(axis=1)
-
-var = ma.VaRCalculator(portfolio_returns)
-print(f"95% VaR: {var.value_at_risk(confidence=0.95):.2%}")
-print(f"95% CVaR: {var.conditional_var(confidence=0.95):.2%}")
-
-es_95 = ma.calculate_expected_shortfall(portfolio_returns)
-max_dd = ma.calculate_max_drawdown(portfolio_returns)
-print(f"95% ES: {es_95:.2%}")
-print(f"Max Drawdown: {max_dd:.2%}")
-```
-
-### 6. Performance summary
-
-```python
-# One-call summary of ~28 performance and risk statistics
-stats = ma.summary_stats(portfolio_returns)
-print(stats['sharpe_ratio'], stats['max_drawdown'])
-
-# Formatted, human-readable report
-print(ma.tearsheet(portfolio_returns))
-```
-
-### 7. Machine learning (requires the `ml` extra)
-
-```python
-try:
-    predictor = ma.LSTMPredictor(sequence_length=10, epochs=50)
-    X, y = ma.prepare_data_for_lstm(close.values, target_col=0)
-    predictor.fit(X, y)
-    predictions = predictor.predict(X[-10:])
-    print(f"Predictions: {predictions[:5]}")
-except ImportError:
-    print("PyTorch not available. Install with: pip install 'meridianalgo[ml]'")
-```
-
-## Checking Module Availability
+The fastest way in is the set of convenience metrics that take a return series and hand back a number.
 
 ```python
 import meridianalgo as ma
-print(ma.ModuleRegistry.status())
+
+sharpe = ma.calculate_sharpe_ratio(returns)
+sortino = ma.calculate_sortino_ratio(returns)
+calmar = ma.calculate_calmar_ratio(returns)
+max_dd = ma.calculate_max_drawdown(returns)
+cvar_95 = ma.calculate_expected_shortfall(returns)
+
+# One call summary of around 28 metrics plus a formatted text report
+stats = ma.summary_stats(returns)
+print(ma.tearsheet(returns))
 ```
 
-## Next Steps
+## Technical indicators
 
-- [API Reference](API_REFERENCE.md) — complete module and function reference
-- [Technical Indicators](api/technical_indicators.md) — full indicator catalog
-- [Portfolio Management](api/portfolio_management.md) — optimization in depth
-- [Performance Benchmarks](benchmarks.md) — speed and accuracy metrics
+More than forty indicators ship as plain functions on numpy and pandas. They need no extras and run in the base install.
 
-## Getting Help
+```python
+import meridianalgo as ma
 
-- **Issues**: [GitHub Issues](https://github.com/MeridianAlgo/Python-Packages/issues)
-- **Discussions**: [GitHub Discussions](https://github.com/MeridianAlgo/Python-Packages/discussions)
+rsi = ma.RSI(prices, period=14)
+macd = ma.MACD(prices)
+upper, mid, lower = ma.BollingerBands(prices, period=20)
+atr = ma.ATR(high, low, close, period=14)
+```
+
+## Portfolio optimization
+
+Each optimizer takes expected returns as a pandas Series and a covariance matrix as a pandas DataFrame. Annualize both before you pass them in.
+
+```python
+from meridianalgo import MeanVariance, HierarchicalRiskParity, RiskParity, BlackLitterman
+
+expected_returns = returns.mean() * 252
+covariance = returns.cov() * 252
+
+max_sharpe = MeanVariance().optimize(expected_returns, covariance, objective="max_sharpe")
+min_vol = MeanVariance().optimize(expected_returns, covariance, objective="min_volatility")
+hrp = HierarchicalRiskParity().optimize(expected_returns, covariance, returns_data=returns)
+rp = RiskParity().optimize(expected_returns, covariance)
+bl = BlackLitterman().optimize(expected_returns, covariance)
+
+print(max_sharpe.weights.sort_values(ascending=False))
+print(f"Max sharpe ratio {max_sharpe.sharpe_ratio:.4f}")
+```
+
+Each call returns an `OptimizationResult` with `weights`, `expected_return`, `volatility`, `sharpe_ratio`, and a `success` flag.
+
+## Risk analysis
+
+```python
+from meridianalgo import RiskAnalyzer
+
+risk = RiskAnalyzer(portfolio_returns)
+var_95 = risk.value_at_risk(confidence=0.95, method="historical")
+var_99 = risk.value_at_risk(confidence=0.99, method="cornish_fisher")
+cvar_95 = risk.conditional_var(confidence=0.95)
+
+print(f"Historical VaR 95 percent {var_95:.2%}")
+print(f"Cornish Fisher VaR 99 percent {var_99:.2%}")
+print(f"CVaR 95 percent {cvar_95:.2%}")
+```
+
+## Kelly criterion position sizing
+
+```python
+from meridianalgo import KellyCriterion
+
+kc = KellyCriterion(fraction=0.5)  # half kelly
+
+f = kc.single_asset(win_prob=0.55, win_loss_ratio=1.0)
+weights = kc.optimize(returns)
+g = kc.growth_rate(expected_return=0.12, volatility=0.18)
+
+print(f"Kelly fraction {f:.2%}")
+```
+
+## Performance summary
+
+```python
+from meridianalgo import PerformanceAnalyzer
+
+analyzer = PerformanceAnalyzer(portfolio_returns, benchmark=spy_returns, risk_free_rate=0.05)
+metrics = analyzer.calculate_all_metrics()
+```
+
+## Machine learning, requires the ml extra
+
+The machine learning models need the `ml` extra. With it installed you get LSTM and GRU predictors, walk forward cross validation, and feature engineering.
+
+```python
+from meridianalgo.ml import FeatureEngineer, WalkForwardValidator
+from sklearn.ensemble import RandomForestClassifier
+
+features = FeatureEngineer().create_features(
+    prices, features=["returns", "rsi", "macd", "volume_ratio", "volatility", "momentum"],
+)
+labels = (returns.shift(-1) > 0).astype(int)
+
+results = WalkForwardValidator().validate(
+    features, labels,
+    model=RandomForestClassifier(n_estimators=200, random_state=42),
+    train_window=252, test_window=21,
+)
+print(f"Average accuracy {results['accuracy'].mean():.2%}")
+```
+
+## Next steps
+
+- [API reference](API_REFERENCE.md) for the complete module and function reference
+- [Technical indicators](api/technical_indicators.md) for the full indicator catalog
+- [Portfolio management](api/portfolio_management.md) for optimization in depth
+- [Performance benchmarks](benchmarks.md) for speed and accuracy metrics
+
+## Getting help
+
+- Issues at [GitHub Issues](https://github.com/MeridianAlgo/Python-Packages/issues)
+- Discussions at [GitHub Discussions](https://github.com/MeridianAlgo/Python-Packages/discussions)
