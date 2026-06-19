@@ -387,6 +387,15 @@ meridianalgo demo             # run a portfolio optimization demo
 meridianalgo metrics AAPL --period 2y   # compute metrics for a ticker
 ```
 
+If the `meridianalgo` command is not found, your Python scripts directory is not on your `PATH` (common outside an activated virtualenv). Either add it to `PATH`, or use the equivalent module form, which always works:
+
+```bash
+python -m meridianalgo version
+python -m meridianalgo info
+python -m meridianalgo demo
+python -m meridianalgo metrics AAPL --period 2y
+```
+
 ## Performance
 
 Measured on the test stack described in the test results document, on a 6 asset, 1000 day synthetic set.
