@@ -212,34 +212,53 @@ class PortfolioOptimizer:
         }
 
     def _analytical_sharpe_optimization(self) -> Dict[str, Any]:
-        """Analytical solution for maximum Sharpe ratio."""
-        # Calculate inverse of covariance matrix
-        inv_cov = np.linalg.inv(self.cov_matrix.values)
+        """Analytical (long-only) maximum Sharpe portfolio without a solver."""
+        excess = self.mean_returns.values - self.risk_free_rate
 
-        # Calculate market portfolio weights
-        ones = np.ones((self.n_assets, 1))
-        excess_returns = self.mean_returns.values.reshape(-1, 1) - self.risk_free_rate
+        # Constant/degenerate returns give a (near) zero covariance and no
+        # meaningful risk trade-off, so concentrate in the best-return asset.
+        if np.allclose(self.cov_matrix.values, 0):
+            weights = np.zeros(self.n_assets)
+            weights[int(np.argmax(excess))] = 1.0
+            return self._portfolio_stats(weights)
 
-        # Analytical solution
-        numerator = inv_cov @ excess_returns
-        denominator = ones.T @ inv_cov @ excess_returns
+        # pinv tolerates singular/collinear covariance where inv would raise.
+        inv_cov = np.linalg.pinv(self.cov_matrix.values)
+        weights = inv_cov @ excess
 
-        weights_unscaled = numerator / denominator
-        weights = weights_unscaled / weights_unscaled.sum()
+        # Project tangency weights onto the long-only simplex: clip shorts, then
+        # renormalize. If every excess return is non-positive, fall back to the
+        # least-bad asset so weights still sum to 1.
+        weights = np.clip(weights, 0.0, None)
+        total = weights.sum()
+        if total <= 0:
+            weights = np.zeros(self.n_assets)
+            weights[int(np.argmax(excess))] = 1.0
+        else:
+            weights = weights / total
+        return self._portfolio_stats(weights)
 
-        # Calculate portfolio metrics
-        portfolio_return = (self.mean_returns.values * weights.flatten()).sum()
-        portfolio_variance = weights.T @ self.cov_matrix.values @ weights
-        portfolio_volatility = np.sqrt(portfolio_variance)
-        sharpe_ratio = (portfolio_return - self.risk_free_rate) / portfolio_volatility
+    def _portfolio_stats(self, weights: np.ndarray) -> Dict[str, Any]:
+        """Return the standard result dict (scalar metrics) for given weights."""
+        weights = np.asarray(weights).flatten()
 
-        self.weights = weights.flatten()
+        # Calculate portfolio metrics (keep everything scalar)
+        portfolio_return = float((self.mean_returns.values * weights).sum())
+        portfolio_variance = float(weights @ self.cov_matrix.values @ weights)
+        portfolio_volatility = float(np.sqrt(max(portfolio_variance, 0.0)))
+        sharpe_ratio = (
+            (portfolio_return - self.risk_free_rate) / portfolio_volatility
+            if portfolio_volatility > 0
+            else 0.0
+        )
+
+        self.weights = weights
 
         return {
             "weights": dict(zip(self.asset_names, self.weights, strict=False)),
-            "expected_return": portfolio_return,
+            "return": portfolio_return,
             "volatility": portfolio_volatility,
-            "sharpe_ratio": sharpe_ratio,
+            "sharpe": sharpe_ratio,
             "status": "optimal",
         }
 
@@ -287,27 +306,17 @@ class PortfolioOptimizer:
         }
 
     def _analytical_min_vol_optimization(self) -> Dict[str, Any]:
-        """Analytical solution for minimum volatility."""
-        inv_cov = np.linalg.inv(self.cov_matrix.values)
-        ones = np.ones((self.n_assets, 1))
+        """Analytical (long-only) minimum-variance portfolio without a solver."""
+        if np.allclose(self.cov_matrix.values, 0):
+            return self._equal_weight()
 
-        weights_unscaled = inv_cov @ ones
-        weights = weights_unscaled / weights_unscaled.sum()
+        ones = np.ones(self.n_assets)
+        weights = np.linalg.pinv(self.cov_matrix.values) @ ones
 
-        portfolio_return = (self.mean_returns.values * weights.flatten()).sum()
-        portfolio_variance = weights.T @ self.cov_matrix.values @ weights
-        portfolio_volatility = np.sqrt(portfolio_variance)
-        sharpe_ratio = (portfolio_return - self.risk_free_rate) / portfolio_volatility
-
-        self.weights = weights.flatten()
-
-        return {
-            "weights": dict(zip(self.asset_names, self.weights, strict=False)),
-            "return": portfolio_return,
-            "volatility": portfolio_volatility,
-            "sharpe": sharpe_ratio,
-            "status": "optimal",
-        }
+        weights = np.clip(weights, 0.0, None)
+        total = weights.sum()
+        weights = weights / total if total > 0 else ones / self.n_assets
+        return self._portfolio_stats(weights)
 
     def _minimize_volatility_for_return(self, target_return: float) -> Dict[str, Any]:
         """Minimize volatility for a target return."""
@@ -488,22 +497,7 @@ class PortfolioOptimizer:
 
     def _equal_weight(self) -> Dict[str, Any]:
         """Equal weight portfolio."""
-        weights = np.ones(self.n_assets) / self.n_assets
-
-        portfolio_return = (self.mean_returns.values * weights).sum()
-        portfolio_variance = weights.T @ self.cov_matrix.values @ weights
-        portfolio_volatility = np.sqrt(portfolio_variance)
-        sharpe_ratio = (portfolio_return - self.risk_free_rate) / portfolio_volatility
-
-        self.weights = weights
-
-        return {
-            "weights": dict(zip(self.asset_names, self.weights, strict=False)),
-            "return": portfolio_return,
-            "volatility": portfolio_volatility,
-            "sharpe": sharpe_ratio,
-            "status": "optimal",
-        }
+        return self._portfolio_stats(np.ones(self.n_assets) / self.n_assets)
 
     def _black_litterman(
         self,

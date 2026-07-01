@@ -37,10 +37,17 @@ cvar_95 = ma.calculate_expected_shortfall(returns)
 stats = ma.summary_stats(returns)
 print(ma.tearsheet(returns))
 
+# Rolling risk, all return a pandas Series aligned to the input
+roll_sharpe = ma.rolling_sharpe(returns, window=63)
+roll_vol = ma.rolling_volatility(returns, window=63)
+drawdown = ma.rolling_drawdown(returns)
+
 # Technical indicators, base install, no extras
 rsi = ma.RSI(prices, period=14)
 upper, mid, lower = ma.BollingerBands(prices, period=20)
 ```
+
+Importing the package is fast and pulls in no heavy dependencies. Names load lazily, so `import meridianalgo` never imports torch, scikit learn, or statsmodels until you use a feature that needs them.
 
 Portfolio optimization takes annualized expected returns as a pandas Series and a covariance matrix as a pandas DataFrame.
 

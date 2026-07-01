@@ -5,25 +5,162 @@ Institutional-grade Python library for quantitative finance covering portfolio
 optimization, risk management, derivatives pricing, backtesting, machine learning,
 statistical arbitrage, execution algorithms, fixed income analytics, credit risk,
 volatility modeling, Monte Carlo simulation, and portfolio insurance.
+
+Top-level names are imported lazily (PEP 562): `import meridianalgo` stays fast
+and never drags heavy optional deps (torch, sklearn, statsmodels) onto the base
+install. A submodule is only imported the first time you touch a name it owns.
 """
+
+import importlib
+from typing import Any, Dict, Tuple
 
 __version__ = "7.2.1"
 
-from typing import Any, Dict
-
-# Configure logging
 from .utils.logging import setup_logger
 
 logger = setup_logger("meridianalgo")
 
+# ============================================================================
+# LAZY EXPORT MAP  —  group name -> (submodule, [export names])
+# ============================================================================
+
+_GROUPS: Dict[str, Tuple[str, list]] = {
+    "core": (
+        ".core",
+        [
+            "PortfolioOptimizer",
+            "StatisticalArbitrage",
+            "TimeSeriesAnalyzer",
+            "calculate_macd",
+            "calculate_metrics",
+            "calculate_returns",
+            "calculate_rsi",
+            "get_market_data",
+        ],
+    ),
+    "core_functions": (
+        ".core.base",
+        [
+            "calculate_calmar_ratio",
+            "calculate_expected_shortfall",
+            "calculate_max_drawdown",
+            "calculate_sortino_ratio",
+        ],
+    ),
+    "sharpe": (".strategies.algorithmic", ["calculate_sharpe_ratio"]),
+    "portfolio": (
+        ".portfolio",
+        ["BlackLitterman", "HierarchicalRiskParity", "MeanVariance", "RiskParity"],
+    ),
+    "kelly": (".portfolio.kelly", ["KellyCriterion"]),
+    "risk": (
+        ".risk",
+        ["CVaRCalculator", "RiskAnalyzer", "RiskBudgeting", "StressTesting", "VaRCalculator"],
+    ),
+    "ml": (
+        ".ml",
+        [
+            "LSTMPredictor",
+            "ModelSelector",
+            "ModelTrainer",
+            "TimeSeriesCV",
+            "WalkForwardOptimizer",
+            "WalkForwardValidator",
+            "prepare_data_for_lstm",
+        ],
+    ),
+    "analytics": (".analytics", ["PerformanceAnalyzer"]),
+    "fixed_income": (".fixed_income", ["BondPricer", "CreditSpreadAnalyzer", "YieldCurve"]),
+    "derivatives": (
+        ".derivatives",
+        ["BlackScholes", "GreeksCalculator", "ImpliedVolatility", "MonteCarloPricer", "OptionChain"],
+    ),
+    "execution": (".execution", ["POV", "TWAP", "VWAP", "ImplementationShortfall"]),
+    "strategies": (
+        ".strategies",
+        ["BollingerBandsStrategy", "MACDCrossover", "MomentumStrategy", "PairsTrading", "RSIMeanReversion"],
+    ),
+    "backtesting": (".backtesting", ["Backtest", "BacktestEngine", "Strategy"]),
+    "credit": (
+        ".credit",
+        ["CreditDefaultSwap", "CreditRiskAnalyzer", "MertonModel", "ZSpreadCalculator"],
+    ),
+    "volatility": (
+        ".volatility",
+        [
+            "GARCHModel",
+            "RealizedVolatility",
+            "VolatilityForecaster",
+            "VolatilityRegimeDetector",
+            "VolatilityTermStructure",
+        ],
+    ),
+    "monte_carlo": (
+        ".monte_carlo",
+        [
+            "CIRModel",
+            "GeometricBrownianMotion",
+            "HestonModel",
+            "JumpDiffusionModel",
+            "MonteCarloEngine",
+            "QuasiRandomSampler",
+        ],
+    ),
+    "portfolio_insurance": (".portfolio.insurance", ["CPPI", "TimeInvariantCPPI"]),
+    "benchmark_analytics": (
+        ".analytics.benchmark",
+        ["ActiveShare", "BenchmarkAnalytics", "BrinsonAttribution"],
+    ),
+    "scenario_analysis": (".risk.scenario", ["CorrelationScenario", "ScenarioAnalyzer"]),
+    "metrics": (
+        ".metrics",
+        [
+            "compare",
+            "rolling_sharpe",
+            "rolling_volatility",
+            "rolling_sortino",
+            "rolling_drawdown",
+            "rolling_beta",
+            "summary_stats",
+            "tearsheet",
+        ],
+    ),
+}
+
+# name -> (submodule, source attribute). Aliases point at a differently named source.
+_LAZY: Dict[str, Tuple[str, str]] = {}
+for _submod, _names in _GROUPS.values():
+    for _name in _names:
+        _LAZY[_name] = (_submod, _name)
+
+# README-documented aliases and the renamed indicator shortcut.
+_LAZY.update(
+    {
+        "calculate_bollinger_bands": (".signals.indicators", "BollingerBands"),
+        "RiskMetrics": (".risk", "RiskAnalyzer"),
+        "Backtester": (".backtesting", "BacktestEngine"),
+        "ModelValidator": (".ml", "WalkForwardValidator"),
+    }
+)
+
+# Technical indicators (RSI, MACD, SMA, ...) exposed as functional top-level names.
+# The leaf module is pure numpy/pandas, so grabbing its name list is cheap and adds
+# no heavy deps to the base import. VWAP is owned by execution at the top level; the
+# indicator stays reachable as meridianalgo.signals.indicators.VWAP.
+from .signals import indicators as _indicators  # noqa: E402
+
+_INDICATOR_NAMES = [n for n in getattr(_indicators, "__all__", []) if n != "VWAP"]
+for _name in _INDICATOR_NAMES:
+    _LAZY.setdefault(_name, (".signals.indicators", _name))
+
 
 # ============================================================================
-# MODULE REGISTRY
+# MODULE REGISTRY  —  availability probed lazily
 # ============================================================================
 
 
 class ModuleRegistry:
-    """Registry for managing package modules and their availability."""
+    """Reports which module groups can be imported. Probes on demand."""
 
     _modules: Dict[str, Dict[str, Any]] = {}
 
@@ -33,298 +170,38 @@ class ModuleRegistry:
 
     @classmethod
     def is_available(cls, name: str) -> bool:
-        return cls._modules.get(name, {}).get("available", False)
+        if name not in cls._modules:
+            group = _GROUPS.get(name)
+            if group is None:
+                return False
+            try:
+                importlib.import_module(group[0], __name__)
+                cls.register(name, True)
+            except Exception as e:  # noqa: BLE001 - report any import failure
+                cls.register(name, False, str(e))
+        return cls._modules[name]["available"]
 
     @classmethod
     def status(cls) -> Dict[str, bool]:
+        for name in _GROUPS:
+            cls.is_available(name)
         return {k: v["available"] for k, v in cls._modules.items()}
 
 
-# ============================================================================
-# CORE EXPORTS
-# ============================================================================
+def __getattr__(name: str) -> Any:
+    try:
+        submod, attr = _LAZY[name]
+    except KeyError:
+        raise AttributeError(f"module {__name__!r} has no attribute {name!r}") from None
+    module = importlib.import_module(submod, __name__)
+    value = getattr(module, attr)
+    globals()[name] = value  # cache so subsequent access skips __getattr__
+    return value
 
-# Core Primitives
-try:
-    from .core import (
-        PortfolioOptimizer,
-        StatisticalArbitrage,
-        TimeSeriesAnalyzer,
-        calculate_macd,
-        calculate_metrics,
-        calculate_returns,
-        calculate_rsi,
-        get_market_data,
-    )
 
-    ModuleRegistry.register("core", True)
-except ImportError as e:
-    ModuleRegistry.register("core", False, str(e))
+def __dir__() -> list:
+    return sorted(set(__all__) | set(globals()))
 
-# Core Financial Functions
-try:
-    from .core.base import (
-        calculate_calmar_ratio,
-        calculate_expected_shortfall,
-        calculate_max_drawdown,
-        calculate_sortino_ratio,
-    )
-
-    ModuleRegistry.register("core_functions", True)
-except ImportError as e:
-    ModuleRegistry.register("core_functions", False, str(e))
-
-# Technical Indicators
-try:
-    from .signals.indicators import BollingerBands as calculate_bollinger_bands
-
-    ModuleRegistry.register("indicators", True)
-except ImportError as e:
-    ModuleRegistry.register("indicators", False, str(e))
-
-# Sharpe Ratio
-try:
-    from .strategies.algorithmic import calculate_sharpe_ratio
-
-    ModuleRegistry.register("sharpe", True)
-except ImportError as e:
-    ModuleRegistry.register("sharpe", False, str(e))
-
-# Portfolio Management
-try:
-    from .portfolio import (
-        BlackLitterman,
-        HierarchicalRiskParity,
-        MeanVariance,
-        RiskParity,
-    )
-
-    ModuleRegistry.register("portfolio", True)
-except ImportError as e:
-    ModuleRegistry.register("portfolio", False, str(e))
-
-# Kelly Criterion
-try:
-    from .portfolio.kelly import KellyCriterion
-
-    ModuleRegistry.register("kelly", True)
-except ImportError as e:
-    ModuleRegistry.register("kelly", False, str(e))
-
-# Risk Management
-try:
-    from .risk import (
-        CVaRCalculator,
-        RiskAnalyzer,
-        RiskBudgeting,
-        StressTesting,
-        VaRCalculator,
-    )
-
-    ModuleRegistry.register("risk", True)
-except ImportError as e:
-    ModuleRegistry.register("risk", False, str(e))
-
-# Machine Learning
-try:
-    from .ml import (
-        LSTMPredictor,
-        ModelSelector,
-        ModelTrainer,
-        TimeSeriesCV,
-        WalkForwardOptimizer,
-        WalkForwardValidator,
-        prepare_data_for_lstm,
-    )
-
-    ModuleRegistry.register("ml", True)
-except ImportError as e:
-    ModuleRegistry.register("ml", False, str(e))
-
-# Analytics
-try:
-    from .analytics import PerformanceAnalyzer
-
-    ModuleRegistry.register("analytics", True)
-except ImportError as e:
-    ModuleRegistry.register("analytics", False, str(e))
-
-# Fixed Income
-try:
-    from .fixed_income import BondPricer, CreditSpreadAnalyzer, YieldCurve
-
-    ModuleRegistry.register("fixed_income", True)
-except ImportError as e:
-    ModuleRegistry.register("fixed_income", False, str(e))
-
-# Derivatives
-try:
-    from .derivatives import (
-        BlackScholes,
-        GreeksCalculator,
-        ImpliedVolatility,
-        MonteCarloPricer,
-        OptionChain,
-    )
-
-    ModuleRegistry.register("derivatives", True)
-except ImportError as e:
-    ModuleRegistry.register("derivatives", False, str(e))
-
-# Execution
-try:
-    from .execution import POV, TWAP, VWAP, ImplementationShortfall
-
-    ModuleRegistry.register("execution", True)
-except ImportError as e:
-    ModuleRegistry.register("execution", False, str(e))
-
-# Strategies
-try:
-    from .strategies import (
-        BollingerBandsStrategy,
-        MACDCrossover,
-        MomentumStrategy,
-        PairsTrading,
-        RSIMeanReversion,
-    )
-
-    ModuleRegistry.register("strategies", True)
-except ImportError as e:
-    ModuleRegistry.register("strategies", False, str(e))
-
-# Backtesting
-try:
-    from .backtesting import Backtest, BacktestEngine, Strategy
-
-    ModuleRegistry.register("backtesting", True)
-except ImportError as e:
-    ModuleRegistry.register("backtesting", False, str(e))
-
-# Credit Risk
-try:
-    from .credit import (
-        CreditDefaultSwap,
-        CreditRiskAnalyzer,
-        MertonModel,
-        ZSpreadCalculator,
-    )
-
-    ModuleRegistry.register("credit", True)
-except ImportError as e:
-    ModuleRegistry.register("credit", False, str(e))
-
-# Volatility Models
-try:
-    from .volatility import (
-        GARCHModel,
-        RealizedVolatility,
-        VolatilityForecaster,
-        VolatilityRegimeDetector,
-        VolatilityTermStructure,
-    )
-
-    ModuleRegistry.register("volatility", True)
-except ImportError as e:
-    ModuleRegistry.register("volatility", False, str(e))
-
-# Monte Carlo Simulation
-try:
-    from .monte_carlo import (
-        CIRModel,
-        GeometricBrownianMotion,
-        HestonModel,
-        JumpDiffusionModel,
-        MonteCarloEngine,
-        QuasiRandomSampler,
-    )
-
-    ModuleRegistry.register("monte_carlo", True)
-except ImportError as e:
-    ModuleRegistry.register("monte_carlo", False, str(e))
-
-# Portfolio Insurance
-try:
-    from .portfolio.insurance import CPPI, TimeInvariantCPPI
-
-    ModuleRegistry.register("portfolio_insurance", True)
-except ImportError as e:
-    ModuleRegistry.register("portfolio_insurance", False, str(e))
-
-# Benchmark Analytics
-try:
-    from .analytics.benchmark import (
-        ActiveShare,
-        BenchmarkAnalytics,
-        BrinsonAttribution,
-    )
-
-    ModuleRegistry.register("benchmark_analytics", True)
-except ImportError as e:
-    ModuleRegistry.register("benchmark_analytics", False, str(e))
-
-# Scenario Analysis
-try:
-    from .risk.scenario import (
-        CorrelationScenario,
-        ScenarioAnalyzer,
-    )
-
-    ModuleRegistry.register("scenario_analysis", True)
-except ImportError as e:
-    ModuleRegistry.register("scenario_analysis", False, str(e))
-
-# Top-level metrics helpers
-try:
-    from .metrics import compare, rolling_sharpe, summary_stats, tearsheet
-
-    ModuleRegistry.register("metrics", True)
-except ImportError as e:
-    ModuleRegistry.register("metrics", False, str(e))
-
-# Technical indicators (functional API exposed at the top level)
-try:
-    from .signals import indicators as _indicators
-    from .signals.indicators import *  # noqa: F401,F403
-
-    _INDICATOR_NAMES = list(getattr(_indicators, "__all__", []))
-    ModuleRegistry.register("technical_indicators", True)
-except ImportError as e:
-    _INDICATOR_NAMES = []
-    ModuleRegistry.register("technical_indicators", False, str(e))
-
-# VWAP exists both as an execution algorithm and as a volume indicator. The star
-# import above clobbers the execution class, so re-bind it. The indicator stays
-# reachable as meridianalgo.signals.indicators.VWAP.
-try:
-    from .execution import VWAP  # noqa: F811
-
-    if "VWAP" in _INDICATOR_NAMES:
-        _INDICATOR_NAMES.remove("VWAP")
-except ImportError:
-    pass
-
-# ============================================================================
-# ALIASES — backward-compatible and README-documented shortcuts
-# ============================================================================
-
-# Risk aliases
-try:
-    RiskMetrics = RiskAnalyzer  # type: ignore[name-defined]
-except NameError:
-    pass
-
-# Backtesting aliases
-try:
-    Backtester = BacktestEngine  # type: ignore[name-defined]
-except NameError:
-    pass
-
-# ML aliases
-try:
-    ModelValidator = WalkForwardValidator  # type: ignore[name-defined]
-except NameError:
-    pass
 
 __all__ = [
     # Core primitives
@@ -426,9 +303,13 @@ __all__ = [
     "tearsheet",
     "compare",
     "rolling_sharpe",
+    "rolling_volatility",
+    "rolling_sortino",
+    "rolling_drawdown",
+    "rolling_beta",
     # Registry
     "ModuleRegistry",
 ]
 
-# Append technical indicator function names (RSI, MACD, SMA, ...) to the public API
+# Append technical indicator function names (RSI, MACD, SMA, ...) to the public API.
 __all__ += [name for name in _INDICATOR_NAMES if name not in __all__]

@@ -162,7 +162,8 @@ metrics = analyzer.calculate_all_metrics()
 Top level one call helpers built on the analytics module, no analyzer to
 construct first.
 
-Exports `summary_stats`, `tearsheet`, `compare`, `rolling_sharpe`.
+Exports `summary_stats`, `tearsheet`, `compare`, `rolling_sharpe`,
+`rolling_volatility`, `rolling_sortino`, `rolling_drawdown`, `rolling_beta`.
 
 ```python
 import meridianalgo as ma
@@ -170,8 +171,17 @@ import meridianalgo as ma
 stats = ma.summary_stats(returns)
 print(ma.tearsheet(returns))
 table = ma.compare({"strategy": returns, "benchmark": returns * 0.8})
-roll = ma.rolling_sharpe(returns, window=63)
+
+roll_sharpe = ma.rolling_sharpe(returns, window=63)
+roll_vol = ma.rolling_volatility(returns, window=63)
+roll_sortino = ma.rolling_sortino(returns, window=63)
+roll_beta = ma.rolling_beta(returns, benchmark, window=63)
+drawdown = ma.rolling_drawdown(returns)
 ```
+
+The rolling helpers return a pandas Series aligned to the input, with NaN over
+the warmup window. `rolling_drawdown` uses the full history to date rather than
+a fixed window.
 
 ## backtesting
 

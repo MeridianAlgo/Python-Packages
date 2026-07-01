@@ -4,15 +4,21 @@ MeridianAlgo Signals Module
 Comprehensive technical indicators and signal generation for trading strategies.
 """
 
-# Indicators are pure numpy/pandas and must always import. SignalEvaluator and
-# SignalGenerator depend on optional extras (sklearn via quant), so we guard
-# them and let the indicators load even when those extras are absent.
-# ponytail: try/except gate, drop it once quant stops importing sklearn at module top
-try:
-    from .evaluation import SignalEvaluator
-    from .generator import SignalGenerator, TechnicalAnalyzer
-except ImportError:
-    SignalEvaluator = SignalGenerator = TechnicalAnalyzer = None
+# Indicators are pure numpy/pandas and load eagerly. SignalGenerator/
+# TechnicalAnalyzer/SignalEvaluator pull sklearn (via quant), so they load
+# lazily on first access, keeping `import meridianalgo` free of sklearn.
+# ponytail: PEP 562 lazy attrs; a plain import would drag sklearn onto every base import
+def __getattr__(name):  # noqa: D401
+    if name in ("SignalGenerator", "TechnicalAnalyzer"):
+        from . import generator
+
+        return getattr(generator, name)
+    if name == "SignalEvaluator":
+        from .evaluation import SignalEvaluator
+
+        return SignalEvaluator
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")
+
 
 from .indicators import (  # Trend Indicators; Momentum Indicators; Volatility Indicators; Volume Indicators; Support/Resistance
     ADX,

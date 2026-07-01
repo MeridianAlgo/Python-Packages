@@ -104,11 +104,11 @@ class VWAP:
         if self.execution_schedule is None:
             raise ValueError("Call calculate_schedule() first")
 
-        # Get target quantity for this slice
-        idx = min(
-            len(self.execution_schedule) - 1,
-            int((current_time - self.start_time).total_seconds() / 60),
-        )
+        # Get target quantity for this slice. Clamp to a valid slot so a time
+        # before start (or past end) maps to the first/last slice instead of a
+        # negative index that would raise IndexError.
+        minutes = int((current_time - self.start_time).total_seconds() / 60)
+        idx = max(0, min(len(self.execution_schedule) - 1, minutes))
         target_quantity = self.execution_schedule.iloc[idx]
 
         # Limit by participation rate

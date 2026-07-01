@@ -17,7 +17,16 @@ import pandas as pd
 
 from .analytics.performance import PerformanceAnalyzer
 
-__all__ = ["summary_stats", "tearsheet", "compare", "rolling_sharpe"]
+__all__ = [
+    "summary_stats",
+    "tearsheet",
+    "compare",
+    "rolling_sharpe",
+    "rolling_volatility",
+    "rolling_sortino",
+    "rolling_drawdown",
+    "rolling_beta",
+]
 
 
 def summary_stats(
@@ -144,3 +153,117 @@ def rolling_sharpe(
     # Guard a flat window so a zero standard deviation yields NaN, not infinity.
     sharpe = mean / std.replace(0.0, np.nan)
     return sharpe * np.sqrt(periods_per_year)
+
+
+def rolling_volatility(
+    returns: pd.Series,
+    window: int = 63,
+    periods_per_year: int = 252,
+) -> pd.Series:
+    """Annualized volatility computed over a rolling window.
+
+    Args:
+        returns: Periodic returns (decimal).
+        window: Number of periods in each rolling window.
+        periods_per_year: Periods per year (252 for daily data).
+
+    Returns:
+        Series of annualized rolling volatilities, NaN for the warmup window.
+    """
+    return returns.rolling(window).std() * np.sqrt(periods_per_year)
+
+
+def rolling_sortino(
+    returns: pd.Series,
+    window: int = 63,
+    risk_free_rate: float = 0.0,
+    periods_per_year: int = 252,
+) -> pd.Series:
+    """Annualized Sortino ratio (downside-deviation based) over a rolling window.
+
+    Args:
+        returns: Periodic returns (decimal).
+        window: Number of periods in each rolling window.
+        risk_free_rate: Annual risk-free rate.
+        periods_per_year: Periods per year (252 for daily data).
+
+    Returns:
+        Series of annualized rolling Sortino ratios, NaN for the warmup window.
+    """
+    rf_per_period = risk_free_rate / periods_per_year
+    excess = returns - rf_per_period
+    mean = excess.rolling(window).mean()
+    # Downside deviation: RMS of the negative excess returns in each window.
+    downside = excess.clip(upper=0.0)
+    dd = np.sqrt((downside**2).rolling(window).mean())
+    sortino = mean / dd.replace(0.0, np.nan)
+    return sortino * np.sqrt(periods_per_year)
+
+
+def rolling_drawdown(returns: pd.Series) -> pd.Series:
+    """Drawdown of the cumulative return path at each point in time.
+
+    Args:
+        returns: Periodic returns (decimal).
+
+    Returns:
+        Series of drawdowns (<= 0), the fractional drop from the running peak
+        of cumulative wealth. Not windowed, it uses the full history to date.
+    """
+    wealth = (1.0 + returns).cumprod()
+    peak = wealth.cummax()
+    return wealth / peak - 1.0
+
+
+def rolling_beta(
+    returns: pd.Series,
+    benchmark: pd.Series,
+    window: int = 63,
+) -> pd.Series:
+    """Beta of ``returns`` against ``benchmark`` over a rolling window.
+
+    Args:
+        returns: Periodic returns (decimal).
+        benchmark: Benchmark periodic returns, aligned to ``returns``.
+        window: Number of periods in each rolling window.
+
+    Returns:
+        Series of rolling betas (cov / benchmark variance), NaN in the warmup
+        window and wherever the benchmark is flat.
+    """
+    aligned = pd.concat([returns, benchmark], axis=1, join="inner")
+    r, b = aligned.iloc[:, 0], aligned.iloc[:, 1]
+    cov = r.rolling(window).cov(b)
+    var = b.rolling(window).var()
+    return cov / var.replace(0.0, np.nan)
+
+
+def _demo() -> None:
+    """Self-check: rolling helpers agree with direct computation on a window."""
+    rng = np.random.default_rng(0)
+    r = pd.Series(rng.normal(0.001, 0.01, 300))
+    bench = pd.Series(rng.normal(0.0008, 0.009, 300))
+
+    # rolling_volatility final window equals the annualized std of that slice.
+    rv = rolling_volatility(r, window=63)
+    expected = r.iloc[-63:].std() * np.sqrt(252)
+    assert np.isclose(rv.iloc[-1], expected), (rv.iloc[-1], expected)
+
+    # rolling_drawdown is always <= 0 and its first point is 0 for a gain.
+    dd = rolling_drawdown(r)
+    assert (dd <= 1e-12).all()
+
+    # rolling_beta of a series against itself is 1.
+    rb = rolling_beta(r, r, window=63)
+    assert np.isclose(rb.dropna().iloc[-1], 1.0)
+
+    # rolling_sortino only penalizes downside; a window of all gains -> NaN dd.
+    rs = rolling_sortino(r, window=63)
+    assert rs.notna().iloc[-1]
+
+    _ = rolling_beta(r, bench)  # smoke: misaligned-safe path
+    print("metrics._demo OK")
+
+
+if __name__ == "__main__":
+    _demo()

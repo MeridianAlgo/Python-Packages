@@ -65,10 +65,16 @@ cvar_95 = ma.calculate_expected_shortfall(returns)
 stats = ma.summary_stats(returns)
 print(ma.tearsheet(returns))
 
-# Compare several strategies in one table and track a rolling Sharpe ratio
+# Compare several strategies in one table and track rolling risk
 table = ma.compare({"strategy": returns, "benchmark": returns * 0.8})
-roll = ma.rolling_sharpe(returns, window=63)
+roll_sharpe = ma.rolling_sharpe(returns, window=63)
+roll_vol = ma.rolling_volatility(returns, window=63)
+roll_sortino = ma.rolling_sortino(returns, window=63)
+roll_beta = ma.rolling_beta(returns, benchmark, window=63)
+drawdown = ma.rolling_drawdown(returns)
 ```
+
+Importing the package is fast and loads no heavy dependencies. Names are resolved lazily, so `import meridianalgo` never pulls in torch, scikit learn, or statsmodels unless you use a feature that needs them.
 
 ## Examples
 
