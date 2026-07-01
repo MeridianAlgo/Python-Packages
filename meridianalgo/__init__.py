@@ -55,7 +55,13 @@ _GROUPS: Dict[str, Tuple[str, list]] = {
     "kelly": (".portfolio.kelly", ["KellyCriterion"]),
     "risk": (
         ".risk",
-        ["CVaRCalculator", "RiskAnalyzer", "RiskBudgeting", "StressTesting", "VaRCalculator"],
+        [
+            "CVaRCalculator",
+            "RiskAnalyzer",
+            "RiskBudgeting",
+            "StressTesting",
+            "VaRCalculator",
+        ],
     ),
     "ml": (
         ".ml",
@@ -70,15 +76,30 @@ _GROUPS: Dict[str, Tuple[str, list]] = {
         ],
     ),
     "analytics": (".analytics", ["PerformanceAnalyzer"]),
-    "fixed_income": (".fixed_income", ["BondPricer", "CreditSpreadAnalyzer", "YieldCurve"]),
+    "fixed_income": (
+        ".fixed_income",
+        ["BondPricer", "CreditSpreadAnalyzer", "YieldCurve"],
+    ),
     "derivatives": (
         ".derivatives",
-        ["BlackScholes", "GreeksCalculator", "ImpliedVolatility", "MonteCarloPricer", "OptionChain"],
+        [
+            "BlackScholes",
+            "GreeksCalculator",
+            "ImpliedVolatility",
+            "MonteCarloPricer",
+            "OptionChain",
+        ],
     ),
     "execution": (".execution", ["POV", "TWAP", "VWAP", "ImplementationShortfall"]),
     "strategies": (
         ".strategies",
-        ["BollingerBandsStrategy", "MACDCrossover", "MomentumStrategy", "PairsTrading", "RSIMeanReversion"],
+        [
+            "BollingerBandsStrategy",
+            "MACDCrossover",
+            "MomentumStrategy",
+            "PairsTrading",
+            "RSIMeanReversion",
+        ],
     ),
     "backtesting": (".backtesting", ["Backtest", "BacktestEngine", "Strategy"]),
     "credit": (
@@ -111,7 +132,10 @@ _GROUPS: Dict[str, Tuple[str, list]] = {
         ".analytics.benchmark",
         ["ActiveShare", "BenchmarkAnalytics", "BrinsonAttribution"],
     ),
-    "scenario_analysis": (".risk.scenario", ["CorrelationScenario", "ScenarioAnalyzer"]),
+    "scenario_analysis": (
+        ".risk.scenario",
+        ["CorrelationScenario", "ScenarioAnalyzer"],
+    ),
     "metrics": (
         ".metrics",
         [
