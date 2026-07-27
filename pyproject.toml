@@ -148,6 +148,10 @@ exclude = ["tests*", "docs*", "examples*"]
 [tool.ruff]
 line-length = 88
 target-version = "py310"
+# Ruff 0.16 formats fenced Python inside Markdown. Documentation snippets are
+# written to read well on the page, not to satisfy a line-length rule, so the
+# formatter stays out of the docs.
+extend-exclude = ["*.md"]
 
 [tool.ruff.lint]
 select = ["E", "F", "B", "I"]
