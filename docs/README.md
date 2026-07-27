@@ -16,6 +16,10 @@ Installation instructions for different platforms and use cases.
 
 Quick start guide to get up and running in minutes.
 
+### MODULES.md
+
+Per module guide, what each module is for and a verified snippet for every one of them.
+
 ### API_REFERENCE.md
 
 Complete API reference for all modules and functions.

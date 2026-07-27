@@ -1,5 +1,5 @@
 """
-MeridianAlgo v7.2.1 - The Complete Quantitative Finance Platform
+MeridianAlgo v7.3.0 - The Complete Quantitative Finance Platform
 
 Institutional-grade Python library for quantitative finance covering portfolio
 optimization, risk management, derivatives pricing, backtesting, machine learning,
@@ -14,7 +14,7 @@ install. A submodule is only imported the first time you touch a name it owns.
 import importlib
 from typing import Any, Dict, Tuple
 
-__version__ = "7.2.1"
+__version__ = "7.3.0"
 
 from .utils.logging import setup_logger
 
@@ -149,6 +149,21 @@ _GROUPS: Dict[str, Tuple[str, list]] = {
             "tearsheet",
         ],
     ),
+    "returns": (
+        ".utils.returns",
+        [
+            "align",
+            "annualize_return",
+            "annualize_volatility",
+            "drawdown_table",
+            "excess_returns",
+            "infer_periods_per_year",
+            "resample_returns",
+            "to_prices",
+            "to_returns",
+        ],
+    ),
+    "deps": (".utils.deps", ["MissingDependencyError"]),
 }
 
 # name -> (submodule, source attribute). Aliases point at a differently named source.
@@ -331,8 +346,19 @@ __all__ = [
     "rolling_sortino",
     "rolling_drawdown",
     "rolling_beta",
-    # Registry
+    # Return series utilities
+    "to_returns",
+    "to_prices",
+    "annualize_return",
+    "annualize_volatility",
+    "infer_periods_per_year",
+    "resample_returns",
+    "excess_returns",
+    "drawdown_table",
+    "align",
+    # Registry and errors
     "ModuleRegistry",
+    "MissingDependencyError",
 ]
 
 # Append technical indicator function names (RSI, MACD, SMA, ...) to the public API.

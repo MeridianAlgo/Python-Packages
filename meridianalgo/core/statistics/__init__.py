@@ -34,8 +34,15 @@ class StatisticalArbitrage:
         return returns.rolling(window=window).corr()
 
     def calculate_cointegration(self, x: pd.Series, y: pd.Series) -> Dict[str, float]:
-        """Test for cointegration between two time series."""
-        from statsmodels.tsa.stattools import coint
+        """Test for cointegration between two time series.
+
+        Raises:
+            MissingDependencyError: If statsmodels is not installed. Install the
+                ``ml`` extra with ``pip install meridianalgo[ml]``.
+        """
+        from ...utils.deps import require
+
+        coint = require("statsmodels.tsa.stattools", "ml").coint
 
         df = pd.DataFrame({"x": x, "y": y}).dropna()
         score, pvalue, _ = coint(df["x"], df["y"])

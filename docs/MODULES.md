@@ -280,14 +280,62 @@ Exports `calculate_returns`, `calculate_metrics`, `calculate_sharpe_ratio`,
 `calculate_sortino_ratio`, `calculate_calmar_ratio`, `calculate_max_drawdown`,
 `calculate_expected_shortfall`, `get_market_data`, `TimeSeriesAnalyzer`.
 
+## utils
+
+Return series plumbing and optional dependency handling. Pure numpy and
+pandas, no extras needed. Every name here is also exported at the top level.
+
+Exports `to_returns`, `to_prices`, `infer_periods_per_year`,
+`annualize_return`, `annualize_volatility`, `resample_returns`,
+`excess_returns`, `align`, `drawdown_table`, plus `require`, `has`, and
+`MissingDependencyError` from `meridianalgo.utils.deps`.
+
+```python
+import meridianalgo as ma
+
+returns = ma.to_returns(prices)                  # method="log" for log returns
+wealth = ma.to_prices(returns, initial=100.0)
+
+ma.infer_periods_per_year(returns)               # 252, 52, 12, 4, or 1
+ma.annualize_return(returns)                     # CAGR, periodicity inferred
+ma.annualize_volatility(returns)
+
+monthly = ma.resample_returns(returns, "ME")     # compounds within the period
+excess = ma.excess_returns(returns, risk_free_rate=0.05)
+joined = ma.align(returns, benchmark)            # inner join on the index
+
+print(ma.drawdown_table(returns, top=5))
+```
+
+`drawdown_table` gives one row per drawdown, deepest first, with `peak`,
+`valley`, `recovery`, `depth`, `length` in periods below the peak, and
+`recovery_length` in periods from the valley back to the peak. A drawdown that
+is still underwater at the end of the series carries `NaT` for `recovery` and
+NaN for `recovery_length`.
+
+The logging, validation, performance, and visualization submodules live under
+the same package and are imported directly, for example
+`from meridianalgo.utils.visualization import PortfolioVisualizer`.
+
 ## Checking what is available
 
-Every module registers itself at import time, so you can see exactly what
-loaded with the bundle you installed.
+Every module group can be probed on demand, so you can see exactly what loaded
+with the bundle you installed.
 
 ```python
 import meridianalgo as ma
 
 print(ma.ModuleRegistry.status())          # dict of module name to True or False
 print(ma.ModuleRegistry.is_available("ml"))
+```
+
+A feature whose extra is missing raises `MissingDependencyError`, a subclass of
+`ImportError`, and the message names the install command to run.
+
+```python
+from meridianalgo.utils import has, require
+
+if has("statsmodels"):
+    ...
+sm = require("statsmodels", "ml")
 ```

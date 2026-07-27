@@ -23,6 +23,49 @@ This document lists the public API of MeridianAlgo. Every example here matches t
 | `signals` | `RSI`, `MACD`, `BollingerBands`, and more than forty indicators |
 | `liquidity` | `OrderBook`, `SpreadAnalyzer`, `MarketImpact` |
 | `factors` | `FamaFrenchModel`, `FactorExposure` |
+| `utils` | `to_returns`, `annualize_return`, `drawdown_table`, `resample_returns`, `require` |
+
+---
+
+## Return series utilities
+
+Conversion, annualization, resampling, alignment, and drawdown tabulation. Pure
+numpy and pandas, no extras. Every name is exported at the top level and also
+lives in `meridianalgo.utils`.
+
+| Function | Signature | Returns |
+|---|---|---|
+| `to_returns` | `(prices, method="simple", periods=1)` | Returns with the leading rows dropped |
+| `to_prices` | `(returns, initial=100.0, method="simple")` | Compounded price or wealth path |
+| `infer_periods_per_year` | `(data)` | 252, 52, 26, 12, 4, or 1 from the index spacing |
+| `annualize_return` | `(returns, periods_per_year=None, geometric=True)` | Annualized return |
+| `annualize_volatility` | `(returns, periods_per_year=None)` | Annualized standard deviation |
+| `resample_returns` | `(returns, freq="ME")` | Returns compounded to a lower frequency |
+| `excess_returns` | `(returns, risk_free_rate=0.0, periods_per_year=None)` | Returns net of the risk free rate |
+| `align` | `(*series, how="inner")` | One DataFrame joined on the index |
+| `drawdown_table` | `(returns, top=5)` | The deepest drawdowns, one row each |
+
+```python
+import meridianalgo as ma
+
+returns = ma.to_returns(prices)                  # method="log" for log returns
+wealth = ma.to_prices(returns, initial=100.0)
+
+ma.infer_periods_per_year(returns)               # 252 for daily data
+ma.annualize_return(returns)                     # CAGR, periodicity inferred
+ma.annualize_volatility(returns)
+
+monthly = ma.resample_returns(returns, "ME")
+excess = ma.excess_returns(returns, risk_free_rate=0.05)
+joined = ma.align(returns, benchmark)
+
+print(ma.drawdown_table(returns, top=5))
+```
+
+`drawdown_table` columns are `peak`, `valley`, `recovery`, `depth`, `length` in
+periods below the peak, and `recovery_length` in periods from the valley back to
+the peak. A drawdown still underwater at the end of the series carries `NaT` for
+`recovery` and NaN for `recovery_length`.
 
 ---
 
@@ -360,7 +403,7 @@ results = WalkForwardValidator().validate(
 
 ## Module availability
 
-Every submodule loads behind a registry, so the package imports even when an optional dependency is missing. Check what is available at runtime.
+Names resolve lazily, so the package imports even when an optional dependency is missing. Check what is available at runtime.
 
 ```python
 import meridianalgo as ma
@@ -383,3 +426,17 @@ Install the matching extra, for example `pip install "meridianalgo[ml]"`, to ena
 | `data` | lxml, beautifulsoup4, polygon-api-client | Polygon data, web scraping |
 | `distributed` | ray, dask | parallel backtesting and optimization |
 | `all` | everything above | the full feature set |
+
+Reaching for a feature whose extra is missing raises `MissingDependencyError`, a subclass of `ImportError`, and the message names the exact install command. You can also test for a dependency yourself.
+
+```python
+from meridianalgo.utils import has, require
+
+if has("statsmodels"):
+    ...
+sm = require("statsmodels", "ml")  # import it, or raise the message above
+```
+
+## Type checking
+
+The package ships a `py.typed` marker, so mypy and pyright read the inline annotations straight from the installed package. No stub package is needed.

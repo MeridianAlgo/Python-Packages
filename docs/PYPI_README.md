@@ -21,12 +21,17 @@ pip install "meridianalgo[volatility]"    # arch (GARCH family)
 pip install "meridianalgo[all]"           # everything
 ```
 
-Requires Python 3.10 or newer. The core install runs on numpy, pandas, and scipy alone. Modules that need an optional dependency stay unavailable until the matching extra is installed.
+Requires Python 3.10 or newer. The core install runs on numpy, pandas, and scipy alone. A feature that needs an optional dependency raises `MissingDependencyError` naming the extra to install. The package ships a `py.typed` marker, so type checkers read its annotations directly.
 
 ## Quick start
 
 ```python
 import meridianalgo as ma
+
+# Prices to returns and back, periodicity inferred from the index
+returns = ma.to_returns(prices)
+cagr = ma.annualize_return(returns)
+worst = ma.drawdown_table(returns, top=5)
 
 # Top level convenience metrics on a return series
 sharpe = ma.calculate_sharpe_ratio(returns)
@@ -75,6 +80,7 @@ print(result.weights, result.sharpe_ratio)
 | Machine learning | LSTM models, walk forward CV, feature engineering |
 | Execution | VWAP, TWAP, POV, implementation shortfall |
 | Signals | More than forty technical indicators, functional and OOP APIs |
+| Utilities | Return conversion, annualization, resampling, drawdown tables |
 
 ## Links
 

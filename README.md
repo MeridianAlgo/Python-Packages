@@ -48,11 +48,18 @@ Requires Python 3.10 or newer. The core library runs on numpy, pandas, and scipy
 | `signals` | `RSI`, `MACD`, `BollingerBands`, and more than forty indicators |
 | `liquidity` | `OrderBook`, `SpreadAnalyzer`, `MarketImpact` |
 | `factors` | `FamaFrenchModel`, `FactorExposure` |
+| `utils` | `to_returns`, `annualize_return`, `drawdown_table`, `resample_returns`, `require` |
 
 ## Quick start
 
 ```python
 import meridianalgo as ma
+
+# Start from prices and let the library work out the rest
+returns = ma.to_returns(prices)                   # simple or log returns
+periods = ma.infer_periods_per_year(returns)      # 252 for daily, 12 for monthly
+cagr = ma.annualize_return(returns)               # compounded, geometric
+vol = ma.annualize_volatility(returns)
 
 # Top level convenience metrics on a return series
 sharpe = ma.calculate_sharpe_ratio(returns)
@@ -77,6 +84,32 @@ drawdown = ma.rolling_drawdown(returns)
 Importing the package is fast and loads no heavy dependencies. Names are resolved lazily, so `import meridianalgo` never pulls in torch, scikit learn, or statsmodels unless you use a feature that needs them.
 
 ## Examples
+
+### Return series utilities
+
+The glue every workflow needs before the models run. Converting prices to returns and back, annualizing, working out the periodicity of an index, compounding up to a lower frequency, aligning series, and tabulating the worst drawdowns. All of it is pure numpy and pandas and needs no extras.
+
+```python
+import meridianalgo as ma
+
+returns = ma.to_returns(prices)                      # simple returns, first row dropped
+log_returns = ma.to_returns(prices, method="log")
+wealth = ma.to_prices(returns, initial=100.0)        # compound back into a path
+
+ma.infer_periods_per_year(returns)                   # 252, 52, 12, 4, or 1
+ma.annualize_return(returns)                         # CAGR, periodicity inferred
+ma.annualize_return(returns, geometric=False)        # scaled arithmetic mean
+ma.annualize_volatility(returns)
+
+monthly = ma.resample_returns(returns, "ME")         # compounds within the period
+excess = ma.excess_returns(returns, risk_free_rate=0.05)
+joined = ma.align(returns, benchmark)                # inner join on the index
+
+# The five deepest drawdowns with peak, valley, recovery, depth, and duration
+print(ma.drawdown_table(returns, top=5))
+```
+
+`drawdown_table` returns one row per drawdown, deepest first, with the columns `peak`, `valley`, `recovery`, `depth`, `length` in periods below the peak, and `recovery_length` in periods from the valley back to the peak. A drawdown that is still underwater at the end of the series carries `NaT` for `recovery`.
 
 ### Portfolio optimization
 
@@ -440,7 +473,7 @@ meridianalgo/
 ├── liquidity/          order book, bid ask spread, market impact
 ├── factors/            Fama French, PCA, alpha generation
 ├── data/               yfinance, Polygon, streaming, storage
-└── utils/              logging, validation, visualization
+└── utils/              return series helpers, logging, validation, visualization
 ```
 
 ## Optional dependencies
@@ -453,6 +486,28 @@ meridianalgo/
 | `data` | lxml, beautifulsoup4, polygon-api-client | Polygon data, web scraping |
 | `distributed` | ray, dask | parallel backtesting and optimization |
 | `all` | everything above | the full feature set |
+
+Reaching for a feature whose extra is missing raises `MissingDependencyError`, a subclass of `ImportError`, and the message names the exact install command.
+
+```python
+>>> ma.StatisticalArbitrage(prices).calculate_cointegration(x, y)
+MissingDependencyError: This feature needs the optional dependency 'statsmodels',
+which is not installed. Install it with pip install meridianalgo[ml]
+```
+
+You can check availability yourself before you branch on it.
+
+```python
+from meridianalgo.utils import has, require
+
+if has("statsmodels"):
+    ...
+sm = require("statsmodels", "ml")  # import it, or raise the message above
+```
+
+## Type checking
+
+The package ships a `py.typed` marker, so mypy and pyright read the inline annotations straight from the installed package. No stub package is needed.
 
 ## Documentation
 

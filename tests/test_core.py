@@ -223,6 +223,7 @@ class TestStatisticalArbitrage:
 
     def test_calculate_cointegration(self, sample_prices):
         """Test cointegration calculation."""
+        pytest.importorskip("statsmodels", reason="cointegration needs the ml extra")
         stat_arb = StatisticalArbitrage(sample_prices)
         x = sample_prices["AAPL"]
         y = sample_prices["MSFT"]

@@ -268,7 +268,9 @@ class CointegrationAnalyzer:
         Dict
             Test results including test statistic, p-value, and critical values
         """
-        from statsmodels.tsa.stattools import coint
+        from ..utils.deps import require
+
+        coint = require("statsmodels.tsa.stattools", "ml").coint
 
         try:
             score, pvalue, crit_values = coint(series1, series2)
@@ -316,7 +318,9 @@ class CointegrationAnalyzer:
         Dict
             Test results
         """
-        from statsmodels.tsa.vector_ar.vecm import coint_johansen
+        from ..utils.deps import require
+
+        coint_johansen = require("statsmodels.tsa.vector_ar.vecm", "ml").coint_johansen
 
         try:
             result = coint_johansen(data, det_order, k_ar_diff)
@@ -531,7 +535,9 @@ class MeanReversionTester:
         Dict
             Test results
         """
-        from statsmodels.tsa.stattools import adfuller
+        from ..utils.deps import require
+
+        adfuller = require("statsmodels.tsa.stattools", "ml").adfuller
 
         result = adfuller(series.dropna(), regression=regression)
 

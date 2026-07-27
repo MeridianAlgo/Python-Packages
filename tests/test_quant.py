@@ -138,6 +138,7 @@ class TestStatisticalArbitrage:
 
     def test_cointegration_analyzer(self):
         """Test cointegration analysis."""
+        pytest.importorskip("statsmodels", reason="needs the ml extra")
         # Generate cointegrated series
         np.random.seed(42)
         series1 = pd.Series(np.cumsum(np.random.randn(100)))
@@ -165,6 +166,7 @@ class TestStatisticalArbitrage:
 
     def test_mean_reversion_tester(self):
         """Test mean reversion tests."""
+        pytest.importorskip("statsmodels", reason="needs the ml extra")
         np.random.seed(42)
         series = pd.Series(np.random.randn(100))
 

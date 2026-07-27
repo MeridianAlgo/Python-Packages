@@ -8,6 +8,7 @@ Every example in these docs was run against a live install before it was publish
 
 - [Installation guide](installation.md)
 - [Quick start guide](quickstart.md)
+- [Module guide](MODULES.md)
 - [API reference](API_REFERENCE.md)
   - [Technical indicators](api/technical_indicators.md)
   - [Portfolio management](api/portfolio_management.md)
@@ -28,6 +29,7 @@ MeridianAlgo is a comprehensive Python library for quantitative finance, algorit
 - Credit risk with the Merton model, CDS pricing, Z spread, and expected loss
 - Machine learning with LSTM models, walk forward validation, and feature engineering
 - Execution and microstructure with VWAP, TWAP, POV, implementation shortfall, and order book analytics
+- Return series utilities for conversion, annualization, resampling, alignment, and drawdown tables
 
 ## Installation
 
@@ -48,6 +50,10 @@ Requires Python 3.10 or newer. The core library runs on numpy, pandas, and scipy
 
 ```python
 import meridianalgo as ma
+
+# Prices to returns, with the periodicity inferred from the index
+returns = ma.to_returns(prices)
+cagr = ma.annualize_return(returns)
 
 # Top level convenience metrics on a return series
 sharpe = ma.calculate_sharpe_ratio(returns)
@@ -80,6 +86,7 @@ For a fuller walk through of portfolio optimization, risk, and the rest of the m
 | `analytics` | `PerformanceAnalyzer`, `BenchmarkAnalytics`, `ActiveShare`, `BrinsonAttribution` |
 | `quant` | `StatisticalArbitrage`, `RegimeDetector`, `MarketMicrostructure` |
 | `signals` | `RSI`, `MACD`, `BollingerBands`, and more than forty indicators |
+| `utils` | `to_returns`, `annualize_return`, `drawdown_table`, `resample_returns`, `require` |
 
 ## License
 

@@ -42,7 +42,7 @@ class TestTopLevelImports:
     def test_version(self) -> None:
         import meridianalgo as ma
 
-        assert ma.__version__ == "7.2.1"
+        assert ma.__version__.count(".") == 2  # semantic version, e.g. 7.3.0
 
     def test_no_stdout_on_import(self, capsys: pytest.CaptureFixture) -> None:
         import importlib

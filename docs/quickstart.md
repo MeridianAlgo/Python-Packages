@@ -17,6 +17,24 @@ Requires Python 3.10 or newer. For machine learning, optimization, or volatility
 pip install "meridianalgo[ml]"
 ```
 
+## From prices to returns
+
+Most of the library takes a return series. These helpers get you there and back, and work out the periodicity of your index for you.
+
+```python
+import meridianalgo as ma
+
+returns = ma.to_returns(prices)              # method="log" for log returns
+wealth = ma.to_prices(returns, initial=100)  # compound back into a path
+
+ma.infer_periods_per_year(returns)           # 252 for daily, 12 for monthly
+ma.annualize_return(returns)                 # CAGR
+ma.annualize_volatility(returns)
+
+monthly = ma.resample_returns(returns, "ME")
+print(ma.drawdown_table(returns, top=5))     # deepest drawdowns, one row each
+```
+
 ## Top level metrics
 
 The fastest way in is the set of convenience metrics that take a return series and hand back a number.

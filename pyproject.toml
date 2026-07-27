@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "meridianalgo"
-version = "7.2.1"
+version = "7.3.0"
 description = "MeridianAlgo Quant Packages - The Complete Quantitative Finance Platform for Professional Developers"
 readme = "docs/PYPI_README.md"
 requires-python = ">=3.10"
@@ -138,6 +138,9 @@ meridianalgo = "meridianalgo.cli:main"
 [tool.setuptools]
 include-package-data = true
 zip-safe = false
+
+[tool.setuptools.package-data]
+meridianalgo = ["py.typed"]
 
 [tool.setuptools.packages.find]
 exclude = ["tests*", "docs*", "examples*"]

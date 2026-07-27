@@ -9,6 +9,7 @@ import pytest
 
 os.environ["MERIDIANALGO_QUIET"] = "1"
 
+import meridianalgo
 from meridianalgo.cli import build_parser, cmd_info, cmd_version
 
 
@@ -68,7 +69,7 @@ class TestCLICommands:
 
         cmd_version(Namespace())
         captured = capsys.readouterr()
-        assert "7.2.1" in captured.out
+        assert meridianalgo.__version__ in captured.out
 
     def test_cmd_info_prints_modules(self, capsys: pytest.CaptureFixture) -> None:
         from argparse import Namespace
@@ -96,4 +97,4 @@ class TestCLIMain:
         monkeypatch.setattr(sys, "argv", ["meridianalgo", "version"])
         main()
         captured = capsys.readouterr()
-        assert "7.2.1" in captured.out
+        assert meridianalgo.__version__ in captured.out

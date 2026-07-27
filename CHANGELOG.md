@@ -5,6 +5,41 @@ All notable changes to MeridianAlgo will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [7.3.0] - 2026-07-27
+
+### Added
+- Return series utilities in `meridianalgo.utils.returns`, all exported at the
+  top level. `to_returns` and `to_prices` for simple or log conversion in both
+  directions, `infer_periods_per_year` to read the periodicity off a
+  DatetimeIndex, `annualize_return` and `annualize_volatility`,
+  `resample_returns` to compound up to a lower frequency, `excess_returns`,
+  `align`, and `drawdown_table` for the deepest drawdowns with peak, valley,
+  recovery, depth, and duration.
+- `meridianalgo.utils.deps` with `require`, `has`, and `MissingDependencyError`.
+  A feature whose optional extra is missing now raises an `ImportError` subclass
+  whose message names the exact install command, in place of a bare
+  `ModuleNotFoundError`. Wired into the cointegration, Johansen, and augmented
+  Dickey Fuller entry points.
+- A `py.typed` marker, so mypy and pyright read the inline annotations from the
+  installed package. The `Typing :: Typed` classifier was already declared.
+
+### Changed
+- `meridianalgo.quant` and `meridianalgo.factors` resolve their names lazily
+  (PEP 562), matching the top-level package. Importing `quant` dropped from
+  2.1 s to 0.40 s and `factors` from 1.36 s to 0.37 s, and neither pulls
+  scikit-learn or statsmodels in until you touch a name that needs them.
+- The full test suite runs on a base install with no extras and no ignored
+  files. Tests that genuinely need an extra skip instead of failing. 480 pass,
+  8 skip.
+- Version assertions in the test suite read `meridianalgo.__version__` rather
+  than a hardcoded literal.
+
+### Removed
+- Two byte-identical duplicate modules, `alternative/alternative_assets.py` and
+  `strategies/algorithmic_trading.py`. Nothing imported either copy, the
+  surviving `alternative/assets.py` and `strategies/algorithmic.py` are
+  unchanged.
+
 ## [7.2.1] - 2026-06-19
 
 ### Added
