@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: If you use MeridianAlgo in your research, please cite it as below.
+title: "MeridianAlgo: quantitative finance for Python"
+type: software
+authors:
+  - name: Meridian Algorithmic Research Team
+version: 7.4.0
+date-released: 2026-12-02
+license: MIT
+repository-code: https://github.com/MeridianAlgo/Python-Packages
+url: https://meridianalgo.readthedocs.io
+keywords:
+  - quantitative finance
+  - portfolio optimization
+  - risk management
+  - backtesting
+  - derivatives pricing

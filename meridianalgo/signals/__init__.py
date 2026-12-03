@@ -1,7 +1,7 @@
 """
 MeridianAlgo Signals Module
 
-Comprehensive technical indicators and signal generation for trading strategies.
+Technical indicators and signal generation for trading strategies.
 """
 
 # Indicators are pure numpy/pandas and load eagerly.

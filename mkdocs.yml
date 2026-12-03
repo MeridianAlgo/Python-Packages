@@ -1,0 +1,62 @@
+site_name: MeridianAlgo
+site_description: Quantitative finance for Python
+site_url: https://meridianalgo.readthedocs.io/
+repo_url: https://github.com/MeridianAlgo/Python-Packages
+repo_name: MeridianAlgo/Python-Packages
+edit_uri: edit/main/docs/
+
+theme:
+  name: material
+  features:
+    - navigation.sections
+    - navigation.top
+    - content.code.copy
+    - search.suggest
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - Installation: installation.md
+      - Quick start: quickstart.md
+  - Guides:
+      - Backtesting and sizing: backtesting.md
+      - Module guide: MODULES.md
+  - Reference:
+      - API reference: API_REFERENCE.md
+      - Technical indicators: api/technical_indicators.md
+      - Portfolio management: api/portfolio_management.md
+  - Project:
+      - Benchmarks: benchmarks.md
+      - Test results: TEST_RESULTS.md
+
+# README.md describes this folder and PYPI_README.md is the PyPI page.
+not_in_nav: |
+  README.md
+  PYPI_README.md
+exclude_docs: |
+  README.md
+  PYPI_README.md
+
+markdown_extensions:
+  - admonition
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.highlight
+  - pymdownx.superfences
+
+validation:
+  links:
+    absolute_links: ignore
+    unrecognized_links: warn

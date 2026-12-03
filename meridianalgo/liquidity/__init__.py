@@ -1,7 +1,7 @@
 """
 MeridianAlgo Liquidity Module
 
-Comprehensive market liquidity analysis including order book analytics,
+Market liquidity analysis including order book analytics,
 market microstructure, spread analysis, volume profiles, and liquidity metrics.
 """
 

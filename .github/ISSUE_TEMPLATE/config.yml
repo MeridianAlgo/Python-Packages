@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Documentation
+    url: https://meridianalgo.readthedocs.io
+    about: Check the docs and examples first.
+  - name: Security vulnerability
+    url: https://github.com/MeridianAlgo/Python-Packages/security/advisories/new
+    about: Report security problems privately, not as a public issue.

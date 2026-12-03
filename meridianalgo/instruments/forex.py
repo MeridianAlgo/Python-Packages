@@ -1,20 +1,15 @@
 """
 MeridianAlgo Forex Module
 
-Comprehensive forex trading and analysis functionality including currency pair analysis,
+Forex trading and analysis functionality including currency pair analysis,
 carry trade strategies, triangular arbitrage, and forex-specific risk management.
 """
 
-import warnings
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
 import numpy as np
 import pandas as pd
-
-# Suppress warnings
-warnings.filterwarnings("ignore", category=RuntimeWarning)
-warnings.filterwarnings("ignore", category=FutureWarning)
 
 # Check for optional dependencies
 try:
@@ -34,7 +29,7 @@ except ImportError:
 
 class ForexAnalyzer:
     """
-    Comprehensive forex market analysis and trading strategies.
+    Forex market analysis and trading strategies.
 
     Features:
     - Currency pair correlation analysis

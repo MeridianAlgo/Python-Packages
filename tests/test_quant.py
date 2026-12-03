@@ -1,5 +1,5 @@
 """
-Comprehensive test suite for the quant module.
+Test suite for the quant module.
 
 Tests all quantitative algorithms including:
 - Market microstructure
@@ -314,6 +314,7 @@ class TestFactorModels:
 
     def test_apt_model(self):
         """Test APT model."""
+        pytest.importorskip("sklearn")
         np.random.seed(42)
 
         # Generate return matrix
@@ -432,6 +433,7 @@ class TestRegimeDetection:
 
     def test_volatility_regime_detector(self):
         """Test volatility regime detection."""
+        pytest.importorskip("sklearn")
         np.random.seed(42)
         returns = pd.Series(np.random.randn(200) * 0.01)
 

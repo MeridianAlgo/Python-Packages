@@ -1,5 +1,5 @@
 """
-Comprehensive financial feature engineering with 500+ features.
+Financial feature engineering with 500+ features.
 """
 
 import logging
@@ -17,8 +17,8 @@ try:
     TALIB_AVAILABLE = True
 except ImportError:
     TALIB_AVAILABLE = False
-    warnings.warn(
-        "TA-Lib not available. Some technical indicators will be limited.", stacklevel=2
+    logging.getLogger(__name__).debug(
+        "TA-Lib not available. Some technical indicators will be limited."
     )
 
 try:
@@ -34,8 +34,8 @@ try:
     SKLEARN_AVAILABLE = True
 except ImportError:
     SKLEARN_AVAILABLE = False
-    warnings.warn(
-        "Scikit-learn not available. Feature selection will be limited.", stacklevel=2
+    logging.getLogger(__name__).debug(
+        "Scikit-learn not available. Feature selection will be limited."
     )
 
 logger = logging.getLogger(__name__)
@@ -488,7 +488,7 @@ class ComprehensiveFeatureEngineer:
         scaling: str = "standard",
     ) -> pd.DataFrame:
         """
-        Generate comprehensive feature set.
+        Generate feature set.
 
         Args:
             data: OHLCV price data
@@ -500,7 +500,7 @@ class ComprehensiveFeatureEngineer:
         Returns:
             DataFrame with engineered features
         """
-        logger.info("Starting comprehensive feature engineering...")
+        logger.info("Starting feature engineering...")
 
         all_features = pd.DataFrame(index=data.index)
 
@@ -611,7 +611,7 @@ class ComprehensiveFeatureEngineer:
 
 if __name__ == "__main__":
     # Example usage
-    print("Comprehensive Financial Feature Engineering Example")
+    print("Financial Feature Engineering Example")
     print("=" * 60)
 
     # Generate sample data

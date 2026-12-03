@@ -1,8 +1,8 @@
 """
 MeridianAlgo Analytics Module
 
-Comprehensive portfolio analytics and tear sheet generation inspired by pyfolio.
-Provides institutional-grade performance analysis, risk decomposition, and visualization.
+Portfolio analytics and tear sheet generation inspired by pyfolio.
+Provides performance analysis, risk decomposition, and visualization.
 """
 
 from .attribution import BrinsonAttribution, FactorAttribution, PerformanceAttribution

@@ -3,7 +3,6 @@ Advanced ML models for financial time series prediction and trading strategies.
 """
 
 import logging
-import warnings
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional, Tuple
@@ -20,8 +19,8 @@ try:
     PYTORCH_AVAILABLE = True
 except ImportError:
     PYTORCH_AVAILABLE = False
-    warnings.warn(
-        "PyTorch not available. Deep learning models will be limited.", stacklevel=2
+    logging.getLogger(__name__).debug(
+        "PyTorch not available. Deep learning models will be limited."
     )
 
 try:
@@ -34,9 +33,8 @@ try:
     SKLEARN_AVAILABLE = True
 except ImportError:
     SKLEARN_AVAILABLE = False
-    warnings.warn(
-        "Scikit-learn not available. Traditional ML models will be limited.",
-        stacklevel=2,
+    logging.getLogger(__name__).debug(
+        "Scikit-learn not available. Traditional ML models will be limited."
     )
 
 try:
@@ -45,7 +43,7 @@ try:
     XGBOOST_AVAILABLE = True
 except ImportError:
     XGBOOST_AVAILABLE = False
-    warnings.warn("XGBoost not available.", stacklevel=2)
+    logging.getLogger(__name__).debug("XGBoost not available.")
 
 try:
     import lightgbm as lgb
@@ -53,7 +51,7 @@ try:
     LIGHTGBM_AVAILABLE = True
 except ImportError:
     LIGHTGBM_AVAILABLE = False
-    warnings.warn("LightGBM not available.", stacklevel=2)
+    logging.getLogger(__name__).debug("LightGBM not available.")
 
 logger = logging.getLogger(__name__)
 

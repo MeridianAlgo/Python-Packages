@@ -30,9 +30,9 @@ class RiskMetricsResult:
 
 class RiskAnalyzer:
     """
-    Comprehensive risk analysis for portfolios and trading strategies.
+    Risk analysis for portfolios and trading strategies.
 
-    Provides institutional-grade risk metrics, VaR/CVaR calculations,
+    Provides risk metrics, VaR/CVaR calculations,
     stress testing, and factor risk decomposition.
 
     Example:
@@ -479,11 +479,11 @@ class RiskAnalyzer:
         return results
 
     # =========================================================================
-    # COMPREHENSIVE ANALYSIS
+    # SUMMARY
     # =========================================================================
 
     def summary(self) -> Dict[str, Any]:
-        """Generate comprehensive risk summary."""
+        """Generate risk summary."""
         return {
             # VaR/CVaR
             "var_95_historical": self.value_at_risk(0.95, "historical"),

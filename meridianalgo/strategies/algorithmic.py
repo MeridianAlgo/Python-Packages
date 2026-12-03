@@ -1,20 +1,15 @@
 """
 MeridianAlgo Algorithmic Trading Module
 
-Comprehensive algorithmic trading strategies and execution systems.
+Algorithmic trading strategies and execution systems.
 Integrates concepts from zipline, backtrader, and other leading algorithmic trading libraries.
 """
 
-import warnings
 from datetime import datetime
 from typing import Any, Dict, List, Tuple
 
 import numpy as np
 import pandas as pd
-
-# Suppress warnings
-warnings.filterwarnings("ignore", category=RuntimeWarning)
-warnings.filterwarnings("ignore", category=FutureWarning)
 
 # Check for optional dependencies
 try:
@@ -874,7 +869,7 @@ class HighFrequencyStrategy(TradingStrategy):
 
 class BacktestEngine:
     """
-    Comprehensive backtesting engine.
+    Backtesting engine.
 
     Features:
     - Strategy backtesting

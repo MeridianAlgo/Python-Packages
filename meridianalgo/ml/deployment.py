@@ -7,7 +7,6 @@ import hashlib
 import json
 import logging
 import pickle
-import warnings
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -21,8 +20,8 @@ try:
     JOBLIB_AVAILABLE = True
 except ImportError:
     JOBLIB_AVAILABLE = False
-    warnings.warn(
-        "Joblib not available. Model serialization will be limited.", stacklevel=2
+    logging.getLogger(__name__).debug(
+        "Joblib not available. Model serialization will be limited."
     )
 
 logger = logging.getLogger(__name__)
@@ -1051,7 +1050,7 @@ class ModelExplainer:
             return {"method": "lime", "error": str(e)}
 
     def generate_model_report(self, model_version: str) -> Dict[str, Any]:
-        """Generate comprehensive model interpretability report."""
+        """Generate model interpretability report."""
         version_info = self.registry.get_version_info(model_version)
         model = self.registry.load_model(model_version)
 
@@ -1187,7 +1186,7 @@ class ModelDeploymentPipeline:
         }
 
     def get_deployment_status(self, model_name: str) -> Dict[str, Any]:
-        """Get comprehensive deployment status for a model."""
+        """Get deployment status for a model."""
         try:
             version_id, _ = self.registry.get_active_model(model_name)
             version_info = self.registry.get_version_info(version_id)

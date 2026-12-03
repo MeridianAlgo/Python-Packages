@@ -1,7 +1,7 @@
 """
 Drawdown Analysis Module
 
-Comprehensive drawdown analysis including drawdown duration, underwater periods,
+Drawdown analysis including drawdown duration, underwater periods,
 recovery analysis, and drawdown-based risk metrics.
 """
 
@@ -27,7 +27,7 @@ class DrawdownPeriod:
 
 class DrawdownAnalyzer:
     """
-    Comprehensive drawdown analysis.
+    Drawdown analysis.
 
     Provides detailed analysis of portfolio drawdowns including:
     - Maximum drawdown and timing
@@ -324,7 +324,7 @@ class DrawdownAnalyzer:
     # =========================================================================
 
     def summary(self) -> Dict[str, Any]:
-        """Generate comprehensive drawdown summary."""
+        """Generate drawdown summary."""
         periods = self.identify_drawdown_periods()
 
         return {

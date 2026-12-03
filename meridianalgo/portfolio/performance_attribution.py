@@ -640,7 +640,7 @@ class PerformanceAttributionEngine:
     def generate_attribution_report(
         self, attribution_result: AttributionResult, include_charts: bool = False
     ) -> Dict[str, Any]:
-        """Generate comprehensive attribution report."""
+        """Generate attribution report."""
 
         report = {
             "summary": {

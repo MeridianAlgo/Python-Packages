@@ -1,21 +1,16 @@
 """
 MeridianAlgo Fixed Income Module
 
-Comprehensive fixed income analysis including bond pricing, yield curve modeling,
+Fixed income analysis including bond pricing, yield curve modeling,
 credit risk analysis, and structured products. Integrates concepts from
 QuantLib, PyQL, and other leading fixed income libraries.
 """
 
-import warnings
 from datetime import datetime
 from typing import Any, Dict, List, Optional
 
 import numpy as np
 from scipy import interpolate, optimize
-
-# Suppress warnings
-warnings.filterwarnings("ignore", category=RuntimeWarning)
-warnings.filterwarnings("ignore", category=FutureWarning)
 
 # Check for optional dependencies
 try:
@@ -28,7 +23,7 @@ except ImportError:
 
 class BondPricer:
     """
-    Comprehensive bond pricing and analysis.
+    Bond pricing and analysis.
 
     Features:
     - Government bond pricing

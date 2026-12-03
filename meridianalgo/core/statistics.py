@@ -1,12 +1,11 @@
 """
 Advanced Statistical Analysis Module for Financial Time Series
 
-Comprehensive statistical analysis including risk metrics, correlation analysis,
+Statistical analysis including risk metrics, correlation analysis,
 cointegration testing, regime detection, hypothesis testing, and advanced
 quantitative methods for financial applications.
 """
 
-import warnings
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 import numpy as np
@@ -14,10 +13,6 @@ import pandas as pd
 from scipy import stats
 from sklearn.cluster import KMeans
 from sklearn.decomposition import PCA
-
-# Suppress warnings
-warnings.filterwarnings("ignore", category=RuntimeWarning)
-warnings.filterwarnings("ignore", category=FutureWarning)
 
 # Check for optional dependencies
 try:
@@ -677,7 +672,7 @@ class AdvancedStatistics:
 
 class RiskMetrics:
     """
-    Comprehensive risk metrics calculation.
+    Risk metrics calculation.
 
     Features:
     - Value at Risk (VaR)
@@ -920,7 +915,7 @@ def perform_statistical_tests(
     tests: List[str] = None,
 ) -> Dict[str, Any]:
     """
-    Perform comprehensive statistical tests.
+    Perform statistical tests.
 
     Args:
         returns: DataFrame of returns

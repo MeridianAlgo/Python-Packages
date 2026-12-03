@@ -643,7 +643,7 @@ class FreeDataProviderManager:
         }
 
 
-# Create a comprehensive free data solution
+# Create a free data solution
 def create_free_data_setup() -> Dict[str, Any]:
     """Create a complete free data setup for users without API access."""
 

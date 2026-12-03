@@ -1,7 +1,7 @@
 """
 Spread Analysis Module
 
-Comprehensive bid-ask spread analysis including realized spread, effective spread,
+Bid-ask spread analysis including realized spread, effective spread,
 price improvement, and spread decomposition.
 """
 

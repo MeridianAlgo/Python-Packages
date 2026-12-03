@@ -1,24 +1,19 @@
 """
 MeridianAlgo Alternative Assets Module
 
-Comprehensive alternative assets analysis including real estate, private equity,
+Alternative assets analysis including real estate, private equity,
 hedge funds, commodities, collectibles, and other alternative investments.
 """
 
-import warnings
 from typing import Any, Dict, List
 
 import numpy as np
 import pandas as pd
 
-# Suppress warnings
-warnings.filterwarnings("ignore", category=RuntimeWarning)
-warnings.filterwarnings("ignore", category=FutureWarning)
-
 
 class AlternativeAssetsAnalyzer:
     """
-    Comprehensive alternative assets analysis and portfolio integration.
+    Alternative assets analysis and portfolio integration.
 
     Features:
     - Real estate investment analysis
@@ -39,7 +34,7 @@ class AlternativeAssetsAnalyzer:
         self.private_equity_metrics = self._get_private_equity_metrics()
 
     def _get_alternative_asset_classes(self) -> Dict[str, Dict[str, Any]]:
-        """Get comprehensive alternative asset classes."""
+        """Get alternative asset classes."""
         return {
             "real_estate": {
                 "name": "Real Estate",

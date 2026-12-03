@@ -20,6 +20,7 @@ from .analytics.performance import PerformanceAnalyzer
 __all__ = [
     "summary_stats",
     "tearsheet",
+    "format_stats",
     "compare",
     "rolling_sharpe",
     "rolling_volatility",
@@ -81,13 +82,27 @@ def tearsheet(
         risk_free_rate=risk_free_rate,
         periods_per_year=periods_per_year,
     )
-    width = max(len(k) for k in stats)
-    lines = ["Performance Summary", "=" * (width + 16)]
+    return format_stats(stats)
+
+
+def format_stats(stats: dict, title: str = "Performance Summary") -> str:
+    """Render a mapping of statistics as an aligned plain-text table.
+
+    Args:
+        stats: Mapping of metric name to value, for example the output of
+            :func:`summary_stats`.
+        title: Heading printed above the table.
+
+    Returns:
+        The table as a single string.
+    """
+    width = max((len(k) for k in stats), default=len(title))
+    lines = [title, "=" * (width + 16)]
     for key, value in stats.items():
         label = key.replace("_", " ").title()
-        if value is None:
+        if value is None or (isinstance(value, float) and np.isnan(value)):
             shown = "n/a"
-        elif isinstance(value, float):
+        elif isinstance(value, (float, np.floating)):
             shown = f"{value:,.4f}"
         else:
             shown = str(value)

@@ -1,5 +1,5 @@
 """
-Comprehensive bond pricing and yield curve construction system.
+Bond pricing and yield curve construction system.
 """
 
 import logging
@@ -881,7 +881,7 @@ class MortgageBackedSecurity:
 
 
 class BondAnalytics:
-    """Comprehensive bond analytics and risk measures."""
+    """Bond analytics and risk measures."""
 
     @staticmethod
     def calculate_key_rate_durations(

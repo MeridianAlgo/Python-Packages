@@ -1,0 +1,35 @@
+name: Bug report
+description: Something is broken or gives a wrong answer
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What did you expect, and what did you get instead?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Minimal example
+      description: >
+        The shortest code that shows the problem. `meridianalgo.sample_prices()`
+        and `meridianalgo.sample_returns()` give reproducible data if you
+        cannot share your own.
+      render: python
+    validations:
+      required: true
+  - type: textarea
+    id: traceback
+    attributes:
+      label: Error message or traceback
+      render: text
+  - type: textarea
+    id: versions
+    attributes:
+      label: Versions
+      description: Paste the output of `meridianalgo versions` (or `python -m meridianalgo versions`).
+      render: text
+    validations:
+      required: true

@@ -1,20 +1,15 @@
 """
 MeridianAlgo Cryptocurrency Module
 
-Comprehensive cryptocurrency trading and analysis functionality including
+Cryptocurrency trading and analysis functionality including
 portfolio management, DeFi strategies, on-chain analytics, and crypto-specific risk management.
 """
 
-import warnings
 from datetime import datetime, timedelta
 from typing import Any, Dict, List, Optional
 
 import numpy as np
 import pandas as pd
-
-# Suppress warnings
-warnings.filterwarnings("ignore", category=RuntimeWarning)
-warnings.filterwarnings("ignore", category=FutureWarning)
 
 # Check for optional dependencies
 try:
@@ -42,7 +37,7 @@ except ImportError:
 
 class CryptoAnalyzer:
     """
-    Comprehensive cryptocurrency market analysis and trading strategies.
+    Cryptocurrency market analysis and trading strategies.
 
     Features:
     - Crypto portfolio optimization

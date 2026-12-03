@@ -1,5 +1,5 @@
 """
-Comprehensive tests for technical indicators module.
+Tests for technical indicators module.
 """
 
 import os

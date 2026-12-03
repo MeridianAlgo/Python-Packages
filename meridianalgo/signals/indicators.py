@@ -1,7 +1,7 @@
 """
 Technical Indicators Module
 
-Comprehensive technical indicators for trading signal generation.
+Technical indicators for trading signal generation.
 Includes trend, momentum, volatility, and volume indicators.
 """
 
@@ -1027,6 +1027,9 @@ def FisherTransform(high: pd.Series, low: pd.Series, period: int = 10) -> pd.Ser
 # EXPORTS
 # =============================================================================
 
+# Long-form alias kept for code written against earlier releases.
+MoneyFlowIndex = MFI
+
 __all__ = [
     "SMA",
     "EMA",
@@ -1044,6 +1047,7 @@ __all__ = [
     "ROC",
     "Momentum",
     "MFI",
+    "MoneyFlowIndex",
     "TSI",
     "UltimateOscillator",
     "BollingerBands",

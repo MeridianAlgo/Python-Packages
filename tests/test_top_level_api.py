@@ -140,6 +140,7 @@ class TestTopLevelImports:
         assert RiskMetrics is RiskAnalyzer
 
     def test_ml_exports_and_aliases(self) -> None:
+        pytest.importorskip("sklearn")
         from meridianalgo import (
             ModelValidator,
             WalkForwardValidator,

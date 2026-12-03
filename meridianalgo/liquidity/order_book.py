@@ -1,7 +1,7 @@
 """
 Order Book Analysis Module
 
-Comprehensive order book analytics including depth analysis, imbalance detection,
+Order book analytics including depth analysis, imbalance detection,
 price impact estimation, and order flow analysis.
 """
 
@@ -209,7 +209,7 @@ class OrderBook:
 
 class OrderBookAnalyzer:
     """
-    Comprehensive order book analysis.
+    Order book analysis.
 
     Provides:
     - Depth analysis and imbalance detection
@@ -538,7 +538,7 @@ class OrderBookAnalyzer:
     # =========================================================================
 
     def summary(self) -> Dict[str, Any]:
-        """Generate comprehensive order book analysis summary."""
+        """Generate order book analysis summary."""
         return {
             "current_spread_bps": self.current_spread(),
             "average_spread_bps": self.average_spread(),

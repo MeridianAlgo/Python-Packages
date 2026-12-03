@@ -13,7 +13,7 @@ import pandas as pd
 
 class MarketMicrostructure:
     """
-    Comprehensive market microstructure analysis.
+    Market microstructure analysis.
 
     Analyzes:
     - Order flow patterns and dynamics

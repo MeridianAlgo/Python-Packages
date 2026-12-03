@@ -154,7 +154,7 @@ class SignalGenerator:
 
 class TechnicalAnalyzer:
     """
-    Comprehensive technical analysis with automatic indicator calculation.
+    Technical analysis with automatic indicator calculation.
 
     Calculates all major technical indicators and provides
     summary analysis and signals.

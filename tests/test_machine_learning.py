@@ -1,5 +1,5 @@
 """
-Comprehensive tests for machine learning module.
+Tests for machine learning module.
 """
 
 import os

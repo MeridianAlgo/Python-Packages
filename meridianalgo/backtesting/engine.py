@@ -119,7 +119,7 @@ class BacktestEngine:
         return self.cash + position_value
 
     def get_performance_metrics(self) -> Dict[str, float]:
-        """Get comprehensive performance metrics."""
+        """Get performance metrics."""
         if not self.history:
             return {
                 "total_return": 0.0,

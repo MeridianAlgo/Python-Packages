@@ -1,6 +1,6 @@
 # MeridianAlgo Test Suite
 
-This directory contains comprehensive tests for the MeridianAlgo package.
+This directory contains tests for the MeridianAlgo package.
 
 ## Test Files
 
@@ -19,7 +19,7 @@ Tests for machine learning features:
 - Data preprocessing
 
 ### test_comprehensive_suite.py
-Comprehensive integration tests covering:
+Integration tests covering:
 - Portfolio optimization
 - Risk analytics
 - Backtesting
@@ -52,7 +52,7 @@ pytest tests/ --cov=meridianalgo --cov-report=html
 
 ## Test Configuration
 
-Test configuration is in `pytest.ini` at the project root.
+Test configuration is in `[tool.pytest.ini_options]` in `pyproject.toml`.
 
 ## Writing Tests
 
@@ -65,9 +65,12 @@ When adding new features, please include tests that:
 
 ## Continuous Integration
 
-Tests run automatically on:
-- Every push to main/develop branches
-- All pull requests
-- Before PyPI publishing
+Tests run automatically on every push to main, on every pull request, and
+again on a release tag before anything is published to PyPI. The suite runs on
+Python 3.10 to 3.13 on Linux, plus Windows and macOS, with a core install, and
+once more with the optional extras installed.
+
+The examples in `README.md` and `docs/backtesting.md` are executed by
+`test_docs_snippets.py`.
 
 See `.github/workflows/ci.yml` for CI configuration.

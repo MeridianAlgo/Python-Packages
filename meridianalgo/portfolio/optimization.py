@@ -20,7 +20,7 @@ try:
     TRANSACTION_COSTS_AVAILABLE = True
 except ImportError:
     TRANSACTION_COSTS_AVAILABLE = False
-    warnings.warn("Transaction cost optimization not available.", stacklevel=2)
+    logging.getLogger(__name__).debug("Transaction cost optimization not available.")
 
 try:
     import cvxpy as cp
@@ -28,8 +28,8 @@ try:
     CVXPY_AVAILABLE = True
 except ImportError:
     CVXPY_AVAILABLE = False
-    warnings.warn(
-        "CVXPY not available. Some optimization features will be limited.", stacklevel=2
+    logging.getLogger(__name__).debug(
+        "CVXPY not available. Some optimization features will be limited."
     )
 
 logger = logging.getLogger(__name__)

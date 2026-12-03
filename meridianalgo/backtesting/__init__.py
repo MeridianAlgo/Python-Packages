@@ -1,8 +1,9 @@
 """
 Backtesting module for MeridianAlgo.
 
-Provides comprehensive backtesting framework with event-driven architecture,
-order management, and performance analytics.
+Event-driven backtesting with order management and performance analytics.
+For a quick vectorized backtest of target weights, see
+:func:`meridianalgo.backtest_weights`.
 """
 
 from .backtester import Portfolio, Position

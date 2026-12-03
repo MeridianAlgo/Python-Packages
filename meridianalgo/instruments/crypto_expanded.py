@@ -1,20 +1,14 @@
 """
 MeridianAlgo Expanded Cryptocurrency Module
 
-Comprehensive cryptocurrency trading and analysis with 100+ cryptocurrencies,
-multiple exchange integrations, advanced DeFi protocols, and institutional-grade
-analytics. Integrates concepts from ccxt, web3.py, defi-pulse, and other
-leading crypto libraries.
+Cryptocurrency trading and analysis with 100+ cryptocurrencies,
+multiple exchange integrations, DeFi protocol data, and analytics. Borrows
+ideas from ccxt, web3.py, and defi-pulse.
 """
 
-import warnings
 from typing import Any, Dict, List
 
 import numpy as np
-
-# Suppress warnings
-warnings.filterwarnings("ignore", category=RuntimeWarning)
-warnings.filterwarnings("ignore", category=FutureWarning)
 
 # Check for optional dependencies
 try:
@@ -35,7 +29,7 @@ except ImportError:
 
 class ExpandedCryptoAnalyzer:
     """
-    Comprehensive cryptocurrency analysis with 100+ cryptocurrencies.
+    Cryptocurrency analysis with 100+ cryptocurrencies.
 
     Features:
     - 100+ cryptocurrency coverage
@@ -44,7 +38,7 @@ class ExpandedCryptoAnalyzer:
     - On-chain analytics
     - Market sentiment analysis
     - Cross-chain analysis
-    - Institutional-grade metrics
+    - Risk and performance metrics
     """
 
     def __init__(self):
@@ -55,7 +49,7 @@ class ExpandedCryptoAnalyzer:
         self.blockchain_networks = self._get_blockchain_networks()
 
     def _get_all_cryptocurrencies(self) -> Dict[str, Dict[str, Any]]:
-        """Get comprehensive list of 100+ cryptocurrencies."""
+        """Get list of 100+ cryptocurrencies."""
         return {
             # Top 20 Major Cryptocurrencies
             "BTC": {
@@ -942,7 +936,7 @@ class ExpandedCryptoAnalyzer:
         }
 
     def _get_defi_protocols(self) -> Dict[str, Dict[str, Any]]:
-        """Get comprehensive DeFi protocols."""
+        """Get DeFi protocols."""
         return {
             # Lending Protocols
             "aave": {

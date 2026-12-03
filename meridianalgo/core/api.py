@@ -199,7 +199,7 @@ class MeridianAlgoAPI:
         risk_free_rate: Optional[float] = None,
         confidence_level: float = DEFAULT_CONFIDENCE_LEVEL,
     ) -> Dict[str, Union[float, Dict[str, float]]]:
-        """Calculate comprehensive risk metrics for the given returns.
+        """Calculate risk metrics for the given returns.
 
         Args:
             returns: Series or DataFrame of returns
@@ -340,7 +340,7 @@ def optimize_portfolio(
 
 
 def calculate_risk_metrics(returns: pd.Series) -> Dict[str, float]:
-    """Calculate comprehensive risk metrics."""
+    """Calculate risk metrics."""
     return get_api().calculate_risk_metrics(returns)
 
 

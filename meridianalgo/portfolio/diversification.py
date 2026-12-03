@@ -5,22 +5,17 @@ Advanced diversification strategies and analysis including asset class correlati
 geographic diversification, sector allocation, and alternative investment strategies.
 """
 
-import warnings
 from typing import Any, Dict, Optional, Tuple, Union
 
 import numpy as np
 import pandas as pd
-from sklearn.cluster import KMeans
-from sklearn.decomposition import PCA
 
-# Suppress warnings
-warnings.filterwarnings("ignore", category=RuntimeWarning)
-warnings.filterwarnings("ignore", category=FutureWarning)
+from ..utils.deps import require
 
 
 class DiversificationAnalyzer:
     """
-    Comprehensive diversification analysis and optimization.
+    Diversification analysis and optimization.
 
     Features:
     - Asset class diversification analysis
@@ -65,6 +60,7 @@ class DiversificationAnalyzer:
 
         if clustering_method == "kmeans":
             # Use k-means clustering on correlation-based features
+            KMeans = require("sklearn.cluster", "ml").KMeans
             kmeans = KMeans(n_clusters=n_clusters, random_state=42)
             cluster_labels = kmeans.fit_predict(distance_matrix)
         else:
@@ -159,6 +155,7 @@ class DiversificationAnalyzer:
             weights = np.ones(len(self.returns.columns)) / len(self.returns.columns)
 
         # Using principal components to estimate independent factors
+        PCA = require("sklearn.decomposition", "ml").PCA
         pca = PCA()
         pca.fit(self.returns.dropna())
 

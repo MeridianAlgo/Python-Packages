@@ -1,20 +1,15 @@
 """
 MeridianAlgo Derivatives Module
 
-Comprehensive derivatives pricing and analysis including options, futures, swaps,
+Derivatives pricing and analysis including options, futures, swaps,
 and exotic derivatives. Integrates concepts from QuantLib, PyQL, and other
 leading derivatives libraries.
 """
 
-import warnings
 from typing import Any, Dict
 
 import numpy as np
 from scipy.interpolate import interp1d
-
-# Suppress warnings
-warnings.filterwarnings("ignore", category=RuntimeWarning)
-warnings.filterwarnings("ignore", category=FutureWarning)
 
 # Check for optional dependencies
 try:
@@ -34,7 +29,7 @@ except ImportError:
 
 class OptionsPricer:
     """
-    Comprehensive options pricing and analysis.
+    Options pricing and analysis.
 
     Features:
     - Black-Scholes-Merton pricing

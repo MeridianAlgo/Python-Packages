@@ -1,5 +1,5 @@
 """
-Comprehensive order management system with all order types and execution simulation.
+Order management system with all order types and execution simulation.
 """
 
 import logging
@@ -38,7 +38,7 @@ class TimeInForce(Enum):
 
 @dataclass
 class Order:
-    """Comprehensive order representation."""
+    """Order representation."""
 
     order_id: str
     symbol: str
@@ -387,7 +387,7 @@ class PositionTracker:
 
 
 class OrderManager:
-    """Comprehensive order management system."""
+    """Order management system."""
 
     def __init__(self):
         self.orders: Dict[str, Order] = {}

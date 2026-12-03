@@ -51,7 +51,7 @@ pip install "meridianalgo[distributed]"   # ray, dask
 pip install "meridianalgo[dev]"           # test and lint tooling
 ```
 
-The core install imports cleanly without any of these extras. The extras unlock the machine learning models, convex solvers, and maximum likelihood GARCH. Modules that need an optional dependency stay unavailable until the matching group is installed, and the rest of the library keeps working.
+The core install imports cleanly without any of these extras. The extras enable the machine learning models, convex solvers, and maximum likelihood GARCH. Modules that need an optional dependency stay unavailable until the matching group is installed, and the rest of the library keeps working.
 
 ## Detailed installation
 

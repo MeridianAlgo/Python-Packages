@@ -154,7 +154,7 @@ class TestRiskMetrics:
     """Test risk metric functions."""
 
     def test_calculate_metrics(self, sample_returns):
-        """Test comprehensive metrics calculation."""
+        """Test metrics calculation."""
         returns = sample_returns["AAPL"]
         metrics = calculate_metrics(returns)
 

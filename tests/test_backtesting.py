@@ -1,5 +1,5 @@
 """
-Comprehensive tests for backtesting module.
+Tests for backtesting module.
 """
 
 import os

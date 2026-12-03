@@ -1,5 +1,5 @@
 """
-Comprehensive tests for risk analysis module.
+Tests for risk analysis module.
 """
 
 import os

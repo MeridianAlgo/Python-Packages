@@ -238,7 +238,7 @@ class BacktestEngine:
         self.trades.append(trade)
 
     def _calculate_results(self) -> Dict[str, Any]:
-        """Calculate comprehensive backtest results."""
+        """Calculate backtest results."""
         if not self.portfolio_history:
             return {}
 

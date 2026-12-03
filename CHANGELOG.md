@@ -5,6 +5,70 @@ All notable changes to MeridianAlgo will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [7.4.0] - 2026-12-02
+
+### Added
+- `backtest_weights`, a vectorized backtest for a table of target weights. It
+  trades on the next bar by default so a signal cannot see the return it is
+  predicting, lets positions drift between rebalances, charges costs on actual
+  turnover, supports a rebalance frequency (`"W"`, `"ME"`, `"QE"`), cash
+  interest, leverage, and shorts. Returns a `BacktestResult` with returns,
+  equity, held weights, turnover, costs, `stats()`, `tearsheet()`, and
+  `drawdowns()`.
+- Position sizing helpers: `equal_weights`, `inverse_volatility_weights`
+  (static or rolling), `normalize_weights` (gross exposure, long only, per asset
+  cap with redistribution), `volatility_target`, and `shrinkage_covariance`
+  (Ledoit-Wolf, matches scikit-learn without needing it).
+- Simulated sample data: `sample_prices`, `sample_returns`, and `sample_ohlcv`.
+  Deterministic for a given seed, no network needed. All README examples now
+  use them, so every example runs as written.
+- `show_versions()` and `meridianalgo versions` print Python, platform, and
+  dependency versions for bug reports.
+- `format_stats` renders any statistics dict as a text table.
+- `MoneyFlowIndex` alias for `MFI`.
+- Tests: about 130 new tests, including the option models in
+  `fixed_income.options`, the statistics helpers, validation utilities, the
+  signal evaluator, and a test that runs every Python example in the README.
+- Repository: issue and pull request templates, Dependabot, pre-commit config,
+  `CITATION.cff`, `.editorconfig`, and `.gitattributes`.
+
+### Fixed
+- `meridianalgo demo` crashed with a `TypeError` because it called the HRP
+  optimizer with the wrong arguments.
+- `meridianalgo --version` printed only the program name, now it prints the
+  version too.
+- Importing `meridianalgo.portfolio`, `ml`, or `computing` no longer emits
+  `UserWarning`s for optional packages that are not installed. Those messages
+  are now debug log lines. Using a feature that needs a missing package still
+  raises `MissingDependencyError`.
+- `tests/test_technical_indicators.py` was skipped as a whole because of a
+  failed import. It runs again, along with three tests that skipped instead of
+  failing (Bollinger Bands, EMA length, Yahoo provider call signature).
+- Read the Docs pointed at a Sphinx config that did not exist. The docs are now
+  built with MkDocs from `docs/`.
+
+### Changed
+- CI runs lint, tests on Python 3.10 to 3.13 (Linux) plus Windows and macOS,
+  a run with the optional extras and coverage, a package build with a clean
+  install smoke test, and a strict docs build.
+- Releases: pushing a `v*` tag reruns the full CI, checks the tag matches the
+  package version, publishes the already tested wheel and sdist to PyPI, then
+  creates the GitHub release. Replaces the old publish workflow, which only ran
+  lint before publishing.
+- The version lives only in `meridianalgo/__init__.py`. `pyproject.toml` reads
+  it from there.
+- pytest and coverage settings moved into `pyproject.toml`.
+- README, PyPI description, docs home page, and contributing guide rewritten to
+  be shorter and to match the current API.
+
+### Removed
+- `setup.py`, `pytest.ini`, `requirements.txt`, `dev-requirements.txt`, and the
+  stale `meridianalgo/requirements*.txt` files. Install with
+  `pip install meridianalgo` or `pip install -e ".[dev]"` for development.
+- `tests/integration/run_all_tests.py`, a custom runner that duplicated pytest.
+
 ## [7.3.0] - 2026-07-27
 
 ### Added

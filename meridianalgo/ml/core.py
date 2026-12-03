@@ -1,11 +1,10 @@
 """
 MeridianAlgo Machine Learning Module
 
-Comprehensive machine learning functionality for financial applications including
+Machine learning functionality for financial applications including
 time series forecasting, feature engineering, model evaluation, and deployment.
 """
 
-import warnings
 from typing import Any, Dict, List, Optional, Tuple, Union
 
 import numpy as np
@@ -17,10 +16,6 @@ from sklearn.metrics import mean_absolute_error, mean_squared_error, r2_score
 from sklearn.model_selection import TimeSeriesSplit
 from sklearn.preprocessing import MinMaxScaler, RobustScaler, StandardScaler
 from sklearn.svm import SVR
-
-# Suppress warnings
-warnings.filterwarnings("ignore", category=RuntimeWarning)
-warnings.filterwarnings("ignore", category=FutureWarning)
 
 # Check for optional dependencies
 try:
@@ -852,7 +847,7 @@ class EnsemblePredictor:
 
 class ModelEvaluator:
     """
-    Comprehensive model evaluation for financial ML.
+    Model evaluation for financial ML.
 
     Features:
     - Time series cross-validation
@@ -943,7 +938,7 @@ class ModelEvaluator:
     def calculate_metrics(
         y_true: Union[pd.Series, np.ndarray], y_pred: np.ndarray
     ) -> Dict[str, float]:
-        """Calculate comprehensive evaluation metrics."""
+        """Calculate evaluation metrics."""
         # Convert to numpy for calculations
         y_true_np = np.asarray(y_true)
         y_pred_np = np.asarray(y_pred)

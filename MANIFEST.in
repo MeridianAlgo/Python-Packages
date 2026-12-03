@@ -2,4 +2,7 @@ include README.md
 include LICENSE
 include CHANGELOG.md
 include CONTRIBUTING.md
-recursive-include docs *
+include CODE_OF_CONDUCT.md
+include SECURITY.md
+include CITATION.cff
+recursive-include docs *.md *.txt

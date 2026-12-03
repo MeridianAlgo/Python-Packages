@@ -16,7 +16,7 @@ from scipy.optimize import minimize
 
 class PairsTrading:
     """
-    Comprehensive pairs trading strategy implementation.
+    Pairs trading strategy implementation.
     """
 
     def __init__(
@@ -65,14 +65,8 @@ class PairsTrading:
             Hedge ratio (beta)
         """
         if method == "ols":
-            # Ordinary Least Squares
-            from sklearn.linear_model import LinearRegression
-
-            X = series2.values.reshape(-1, 1)
-            y = series1.values
-            model = LinearRegression()
-            model.fit(X, y)
-            return model.coef_[0]
+            # Ordinary least squares slope, with an intercept.
+            return float(np.polyfit(series2.to_numpy(), series1.to_numpy(), 1)[0])
 
         elif method == "tls":
             # Total Least Squares (accounts for noise in both series)
@@ -651,7 +645,7 @@ class SpreadAnalyzer:
     @staticmethod
     def calculate_spread_statistics(spread: pd.Series, window: int = 252) -> Dict:
         """
-        Calculate comprehensive spread statistics.
+        Calculate spread statistics.
         """
         return {
             "mean": spread.mean(),

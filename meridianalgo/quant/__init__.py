@@ -1,7 +1,7 @@
 """
 MeridianAlgo Quantitative Algorithms Module
 
-Advanced quantitative algorithms for institutional-grade trading and research.
+Advanced quantitative algorithms for trading and research.
 Includes market microstructure, high-frequency trading, statistical arbitrage,
 regime detection, and advanced signal processing.
 

@@ -3,7 +3,6 @@ High-performance computing architecture with distributed computing and GPU accel
 """
 
 import logging
-import warnings
 from typing import Any, Callable, Dict, List, Optional, Union
 
 import numpy as np
@@ -18,8 +17,8 @@ try:
     DASK_AVAILABLE = True
 except ImportError:
     DASK_AVAILABLE = False
-    warnings.warn(
-        "Dask not available. Distributed computing will be limited.", stacklevel=2
+    logging.getLogger(__name__).debug(
+        "Dask not available. Distributed computing will be limited."
     )
 
 try:
@@ -28,7 +27,9 @@ try:
     RAY_AVAILABLE = True
 except ImportError:
     RAY_AVAILABLE = False
-    warnings.warn("Ray not available. Distributed ML will be limited.", stacklevel=2)
+    logging.getLogger(__name__).debug(
+        "Ray not available. Distributed ML will be limited."
+    )
 
 try:
     import cudf
@@ -37,8 +38,8 @@ try:
     CUPY_AVAILABLE = True
 except ImportError:
     CUPY_AVAILABLE = False
-    warnings.warn(
-        "CuPy/cuDF not available. GPU acceleration will be limited.", stacklevel=2
+    logging.getLogger(__name__).debug(
+        "CuPy/cuDF not available. GPU acceleration will be limited."
     )
 
 try:
@@ -47,7 +48,7 @@ try:
     REDIS_AVAILABLE = True
 except ImportError:
     REDIS_AVAILABLE = False
-    warnings.warn("Redis not available. Caching will be limited.", stacklevel=2)
+    logging.getLogger(__name__).debug("Redis not available. Caching will be limited.")
 
 logger = logging.getLogger(__name__)
 

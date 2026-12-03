@@ -1,5 +1,5 @@
 """
-Comprehensive options pricing models with Greeks calculation.
+Options pricing models with Greeks calculation.
 """
 
 import logging

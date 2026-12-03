@@ -1,7 +1,7 @@
 """
 Performance Analytics Module
 
-Comprehensive performance analysis including returns calculation, risk-adjusted metrics,
+Performance analysis including returns calculation, risk-adjusted metrics,
 rolling statistics, and benchmark comparison.
 """
 
@@ -33,9 +33,9 @@ class PerformanceMetrics:
 
 class PerformanceAnalyzer:
     """
-    Comprehensive performance analysis for trading strategies and portfolios.
+    Performance analysis for trading strategies and portfolios.
 
-    Provides institutional-grade performance metrics, rolling analysis,
+    Provides performance metrics, rolling analysis,
     benchmark comparison, and statistical testing.
 
     Example:
@@ -545,7 +545,7 @@ class PerformanceAnalyzer:
         return table.astype(float)
 
     # =========================================================================
-    # COMPREHENSIVE ANALYSIS
+    # SUMMARY
     # =========================================================================
 
     def calculate_all_metrics(self) -> PerformanceMetrics:
@@ -567,7 +567,7 @@ class PerformanceAnalyzer:
         )
 
     def summary(self) -> Dict[str, Any]:
-        """Generate comprehensive summary of all metrics."""
+        """Generate summary of all metrics."""
         return {
             # Returns
             "total_return": self.total_return(),

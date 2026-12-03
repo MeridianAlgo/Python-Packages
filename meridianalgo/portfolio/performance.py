@@ -32,7 +32,7 @@ class AttributionResult:
 
 @dataclass
 class PerformanceMetrics:
-    """Comprehensive performance metrics."""
+    """Performance metrics."""
 
     total_return: float
     annualized_return: float
@@ -348,7 +348,7 @@ class BenchmarkComparisonAnalyzer:
         **kwargs,
     ) -> Dict[str, Any]:
         """
-        Perform comprehensive benchmark comparison analysis.
+        Perform benchmark comparison analysis.
 
         Args:
             portfolio_returns: Portfolio returns time series
@@ -356,7 +356,7 @@ class BenchmarkComparisonAnalyzer:
             risk_free_rate: Risk-free rate for calculations
 
         Returns:
-            Dictionary with comprehensive comparison metrics
+            Dictionary with comparison metrics
         """
         # Align returns
         common_dates = portfolio_returns.index.intersection(benchmark_returns.index)
@@ -546,7 +546,7 @@ class PerformanceAnalyzer:
         **kwargs,
     ) -> Dict[str, Any]:
         """
-        Perform comprehensive performance analysis.
+        Perform performance analysis.
 
         Args:
             portfolio_returns: Portfolio returns time series
@@ -784,7 +784,7 @@ if __name__ == "__main__":
     # Initialize analyzer
     analyzer = PerformanceAnalyzer()
 
-    # Perform comprehensive analysis
+    # Perform analysis
     results = analyzer.comprehensive_analysis(
         portfolio_returns=data["portfolio_returns"],
         benchmark_returns=data["benchmark_returns"],

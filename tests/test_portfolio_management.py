@@ -1,5 +1,5 @@
 """
-Comprehensive tests for portfolio management module.
+Tests for portfolio management module.
 """
 
 import os

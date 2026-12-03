@@ -1,7 +1,7 @@
 """
 Tear Sheets Module
 
-Comprehensive performance tear sheets inspired by pyfolio.
+Performance tear sheets inspired by pyfolio.
 Generates beautiful, publication-ready performance reports.
 """
 
@@ -29,7 +29,7 @@ except ImportError:
 
 class TearSheet:
     """
-    Generate comprehensive performance tear sheets.
+    Generate performance tear sheets.
 
     Produces pyfolio-style performance reports with:
     - Cumulative returns
@@ -695,7 +695,7 @@ class TearSheet:
         self, filename: Optional[str] = None, show: bool = True
     ) -> Optional[Any]:
         """
-        Create comprehensive tear sheet.
+        Create tear sheet.
 
         Args:
             filename: Optional file path to save figure

@@ -1,14 +1,15 @@
 [build-system]
-requires = ["setuptools>=68.0", "wheel"]
+requires = ["setuptools>=77.0"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "meridianalgo"
-version = "7.3.0"
-description = "MeridianAlgo Quant Packages - The Complete Quantitative Finance Platform for Professional Developers"
+dynamic = ["version"]
+description = "Quantitative finance for Python: portfolio optimization, risk, derivatives pricing, backtesting, and market microstructure"
 readme = "docs/PYPI_README.md"
 requires-python = ">=3.10"
-license = {text = "MIT"}
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [
     {name = "Meridian Algorithmic Research Team", email = "support@meridianalgo.com"}
 ]
@@ -43,7 +44,6 @@ classifiers = [
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
     "Programming Language :: Python :: 3.13",
-    "License :: OSI Approved :: MIT License",
     "Operating System :: OS Independent",
     "Intended Audience :: Financial and Insurance Industry",
     "Intended Audience :: Science/Research",
@@ -51,6 +51,7 @@ classifiers = [
     "Topic :: Office/Business :: Financial :: Investment",
     "Topic :: Scientific/Engineering :: Mathematics",
     "Topic :: Scientific/Engineering :: Artificial Intelligence",
+    "Topic :: Office/Business :: Financial",
     "Typing :: Typed",
 ]
 dependencies = [
@@ -73,12 +74,15 @@ dev = [
     "pytest>=8.0.0",
     "pytest-cov>=5.0.0",
     "pytest-xdist>=3.5.0",
-    "ruff>=0.6.0",
-    "black>=24.0.0",
-    "isort>=5.13.0",
+    "ruff>=0.16,<0.17",
     "mypy>=1.10.0",
-    "sphinx>=7.3.0",
-    "sphinx-rtd-theme>=2.0.0",
+    "pre-commit>=3.7.0",
+    "build>=1.2.0",
+    "twine>=5.0.0",
+    "mkdocs-material>=9.5.0",
+]
+docs = [
+    "mkdocs-material>=9.5.0",
 ]
 ml = [
     "scikit-learn>=1.4.0",
@@ -130,6 +134,7 @@ all = [
 "Bug Reports" = "https://github.com/MeridianAlgo/Python-Packages/issues"
 "Source" = "https://github.com/MeridianAlgo/Python-Packages"
 "Documentation" = "https://meridianalgo.readthedocs.io"
+"Homepage" = "https://github.com/MeridianAlgo/Python-Packages"
 "Changelog" = "https://github.com/MeridianAlgo/Python-Packages/blob/main/CHANGELOG.md"
 
 [project.scripts]
@@ -138,6 +143,9 @@ meridianalgo = "meridianalgo.cli:main"
 [tool.setuptools]
 include-package-data = true
 zip-safe = false
+
+[tool.setuptools.dynamic]
+version = {attr = "meridianalgo.__version__"}
 
 [tool.setuptools.package-data]
 meridianalgo = ["py.typed"]
@@ -159,3 +167,31 @@ ignore = ["B008", "E501"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["meridianalgo"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra --strict-markers --tb=short"
+markers = [
+    "slow: slow tests (deselect with -m 'not slow')",
+    "integration: tests that exercise several modules together",
+    "unit: fast, isolated tests",
+    "performance: timing benchmarks",
+    "network: tests that need internet access",
+]
+filterwarnings = [
+    "ignore::DeprecationWarning",
+    "ignore::PendingDeprecationWarning",
+]
+
+[tool.coverage.run]
+source = ["meridianalgo"]
+branch = true
+
+[tool.coverage.report]
+skip_empty = true
+show_missing = false
+exclude_also = [
+    "if __name__ == .__main__.:",
+    "raise NotImplementedError",
+    "if TYPE_CHECKING:",
+]

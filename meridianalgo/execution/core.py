@@ -1,8 +1,8 @@
 """
 Execution Algorithms Module
 
-Institutional-grade execution algorithms including VWAP, TWAP, POV,
-Implementation Shortfall, and advanced optimal execution strategies.
+Execution algorithms: VWAP, TWAP, POV, implementation shortfall, and optimal
+execution schedules.
 """
 
 from dataclasses import dataclass

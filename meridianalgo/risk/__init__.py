@@ -1,7 +1,7 @@
 """
 Risk Management module for MeridianAlgo.
 
-Provides comprehensive tools for Value at Risk (VaR), Conditional VaR (CVaR),
+Provides tools for Value at Risk (VaR), Conditional VaR (CVaR),
 stress testing, and risk budgeting.
 """
 
@@ -10,7 +10,7 @@ stress testing, and risk budgeting.
 from .advanced import AdvancedVaR, RiskBudgeting, StressTesting
 from .core import RiskAnalyzer, calculate_risk_metrics
 
-# Comprehensive exports and aliases for institutional grade usage
+# Public exports and aliases
 VaRCalculator = RiskAnalyzer
 CVaRCalculator = RiskAnalyzer
 DrawdownAnalyzer = RiskAnalyzer  # Integrated in RiskAnalyzer

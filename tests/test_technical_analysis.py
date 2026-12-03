@@ -1,5 +1,5 @@
 """
-Comprehensive tests for technical analysis components.
+Tests for technical analysis components.
 """
 
 import os
@@ -269,8 +269,10 @@ class TestLegacyIndicators:
             # EMA should be smoother than SMA
             sma_values = SMA(self.prices, period=20)
 
-            # Both should have similar length
-            assert abs(len(ema_values.dropna()) - len(sma_values.dropna())) <= 1
+            # Same index as the input. EMA has no warmup gap, so it never has
+            # more missing values than the SMA over the same period.
+            assert len(ema_values) == len(self.prices)
+            assert ema_values.isna().sum() <= sma_values.isna().sum()
 
         except Exception as e:
             pytest.skip(f"EMA test skipped: {e}")

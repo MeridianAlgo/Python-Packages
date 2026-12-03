@@ -1,43 +1,84 @@
-# Contributing to MeridianAlgo
+# Contributing
 
-First off, thank you for considering contributing to MeridianAlgo. It's people like you that make MeridianAlgo such a great tool.
+Thanks for taking the time to help. Bug reports, fixes, new models, and
+documentation improvements are all welcome.
 
-## Code of Conduct
+By taking part you agree to follow the [Code of Conduct](CODE_OF_CONDUCT.md).
 
-By participating in this project, you are expected to uphold our [Code of Conduct](CODE_OF_CONDUCT.md).
+## Reporting a bug
 
-## How Can I Contribute?
+Open an issue with the bug report template. The most useful reports have:
 
-### Reporting Bugs
+- a short code example that shows the problem (use `meridianalgo.sample_prices()`
+  if you cannot share your data),
+- what you expected and what happened instead,
+- the output of `meridianalgo versions`.
 
-- **Search for existing issues**: Check if the bug has already been reported.
-- **Provide a clear description**: Include steps to reproduce, expected behavior, and actual behavior.
-- **Environment details**: Mention your Python version, OS, and any relevant package versions.
+## Development setup
 
-### Suggesting Enhancements
+```bash
+git clone https://github.com/MeridianAlgo/Python-Packages.git
+cd Python-Packages
+python -m venv .venv
+source .venv/bin/activate        # Windows: .venv\Scripts\activate
+pip install -e ".[dev]"
+pre-commit install               # optional, runs ruff on every commit
+```
 
-- **Open an issue**: Describe the proposed change and why it would be beneficial.
-- **Discussion**: Engage with the community to refine the idea.
+Add extras if you are working on code that needs them, for example
+`pip install -e ".[dev,ml]"`.
 
-### Pull Requests
+## Everyday commands
 
-1. **Fork the repository**.
-2. **Create a branch**: Use a descriptive name (e.g., `fix/bug-in-var-calc`).
-3. **Write tests**: Ensure your changes are covered by tests.
-4. **Follow style guidelines**: Use `ruff` or `flake8` for linting.
-5. **Submit the PR**: Provide a clear description of the changes and link any related issues.
+| Task | Command |
+|---|---|
+| Run the tests | `pytest` |
+| Run them in parallel | `pytest -n auto` |
+| Coverage report | `pytest --cov --cov-report=term` |
+| Format | `ruff format .` |
+| Lint | `ruff check .` (add `--fix` to apply safe fixes) |
+| Build the docs locally | `pip install -r docs/requirements.txt` then `mkdocs serve` |
+| Build the package | `python -m build` |
 
-## Development Setup
+CI runs the same commands, so if they pass locally they should pass there.
 
-1. Clone the repository.
-2. Install dependencies: `pip install -r requirements.txt`.
-3. Install development tools: `pip install -r dev-requirements.txt`.
-4. Run tests: `pytest tests/`.
+## Pull requests
 
-## Style Guide
+1. Branch from `main` with a descriptive name, such as `fix/var-confidence`.
+2. Add a test for every bug fix and every new public function. Tests live in
+   `tests/` and use pytest. Prefer checking a result against a known identity
+   or an independent calculation over pinning a hard-coded number.
+3. Tests must pass on a core install with no extras. If a test needs an
+   optional dependency, skip it with `pytest.importorskip("sklearn")`.
+4. Public functions need a docstring with `Args`, `Returns`, and `Raises`
+   sections where they apply.
+5. Add a line to `CHANGELOG.md` under "Unreleased".
+6. Open the PR. CI runs lint, tests on Linux, Windows, and macOS, a package
+   build, and a docs build.
 
-- Follow PEP 8.
-- Use type hints for all public APIs.
-- Document classes and functions using NumPy/Google style docstrings.
+Code examples in `README.md` and `docs/backtesting.md` are executed by the test
+suite. If an example needs an extra or the network, put
+`<!-- skip-doctest: reason -->` on the line above the code fence.
 
-Thank you for your contributions!
+## Style
+
+- Ruff handles formatting and import order. Line length is 88.
+- Type hints on public functions.
+- Keep the core install light. Anything that needs a package beyond numpy,
+  pandas, and scipy belongs behind an extra and should use
+  `meridianalgo.utils.require` so users get a clear install message.
+
+## Releasing
+
+Maintainers only.
+
+1. Update `__version__` in `meridianalgo/__init__.py`. The package version is
+   read from there, so it is the only place to change.
+2. Move the "Unreleased" notes in `CHANGELOG.md` under the new version and
+   update `version` in `CITATION.cff`.
+3. Commit and push to `main`, and wait for CI to go green.
+4. Tag and push: `git tag v7.4.0 && git push origin v7.4.0`.
+
+The release workflow reruns CI on the tag, checks that the tag matches the
+package version, publishes the wheel and sdist to PyPI, and creates a GitHub
+release with generated notes.

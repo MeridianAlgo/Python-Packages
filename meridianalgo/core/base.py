@@ -1,11 +1,10 @@
 """
 MeridianAlgo Core Module
 
-Comprehensive quantitative finance core functionality including portfolio optimization,
+Quantitative finance core functionality including portfolio optimization,
 risk analysis, statistical arbitrage, and time series analysis.
 """
 
-import warnings
 from datetime import datetime
 from typing import Any, Dict, List, Optional, Tuple, Union
 
@@ -15,8 +14,6 @@ from scipy import stats
 from scipy.spatial.distance import squareform
 
 # Suppress warnings for cleaner output
-warnings.filterwarnings("ignore", category=RuntimeWarning)
-warnings.filterwarnings("ignore", category=FutureWarning)
 
 # Check for optional dependencies
 try:
@@ -32,13 +29,6 @@ try:
     CVXPY_AVAILABLE = True
 except ImportError:
     CVXPY_AVAILABLE = False
-
-try:
-    from sklearn.covariance import LedoitWolf
-
-    SKLEARN_AVAILABLE = True
-except ImportError:
-    SKLEARN_AVAILABLE = False
 
 
 class PortfolioOptimizer:
@@ -65,6 +55,8 @@ class PortfolioOptimizer:
             returns: DataFrame of asset returns
             risk_free_rate: Risk-free rate for optimization
         """
+        if returns is None or returns.empty:
+            raise ValueError("returns must be a non-empty DataFrame")
         self.returns = returns
         self.risk_free_rate = risk_free_rate
         self.n_assets = returns.shape[1]
@@ -88,12 +80,13 @@ class PortfolioOptimizer:
         Returns:
             Covariance matrix
         """
-        if method == "ledoit_wolf" and SKLEARN_AVAILABLE:
-            lw = LedoitWolf()
-            cov_matrix = lw.fit(self.returns).covariance_
-            return pd.DataFrame(
-                cov_matrix, index=self.asset_names, columns=self.asset_names
-            )
+        if method == "ledoit_wolf":
+            # Same estimate as sklearn's LedoitWolf().covariance_, which uses the
+            # 1/n sample covariance, without needing scikit-learn installed.
+            from ..sizing import shrinkage_covariance
+
+            n = len(self.returns.dropna())
+            return shrinkage_covariance(self.returns) * (n - 1) / n
         elif method == "shrunk":
             # Shrinkage estimator
             sample_cov = self.returns.cov()
@@ -621,7 +614,7 @@ class PortfolioOptimizer:
         self, weights: Optional[np.ndarray] = None
     ) -> Dict[str, float]:
         """
-        Calculate comprehensive risk metrics.
+        Calculate risk metrics.
 
         Args:
             weights: Portfolio weights (uses optimized weights if None)
@@ -1373,7 +1366,7 @@ def calculate_metrics(
     returns: pd.Series, risk_free_rate: float = 0.0
 ) -> Dict[str, float]:
     """
-    Calculate comprehensive performance metrics.
+    Calculate performance metrics.
 
     Args:
         returns: Series of returns

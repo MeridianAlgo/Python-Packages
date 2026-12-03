@@ -1,8 +1,7 @@
 """
 MeridianAlgo Logging Utility
 
-Provides a centralized, enterprise-grade logging configuration for all
-package modules with support for different environments and outputs.
+One logging configuration shared by every module in the package.
 """
 
 import logging

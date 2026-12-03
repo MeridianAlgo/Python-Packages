@@ -1,5 +1,5 @@
 """
-Comprehensive performance analytics for backtesting results.
+Performance analytics for backtesting results.
 Implements 50+ performance metrics, risk-adjusted returns, and advanced analytics.
 """
 
@@ -17,7 +17,7 @@ logger = logging.getLogger(__name__)
 
 @dataclass
 class PerformanceMetrics:
-    """Comprehensive performance metrics container."""
+    """Performance metrics container."""
 
     # Basic Return Metrics
     total_return: float
@@ -104,7 +104,7 @@ class PerformanceMetrics:
 
 
 class PerformanceAnalyzer:
-    """Comprehensive performance analytics engine."""
+    """Performance analytics engine."""
 
     def __init__(self, risk_free_rate: float = 0.02):
         self.risk_free_rate = risk_free_rate
@@ -117,7 +117,7 @@ class PerformanceAnalyzer:
         trade_data: Optional[pd.DataFrame] = None,
     ) -> PerformanceMetrics:
         """
-        Perform comprehensive performance analysis.
+        Perform performance analysis.
 
         Args:
             returns: Time series of returns
@@ -213,7 +213,7 @@ class PerformanceAnalyzer:
                 returns, benchmark_returns
             )
 
-        # Create comprehensive metrics object
+        # Create metrics object
         metrics = PerformanceMetrics(
             # Basic returns
             total_return=total_return,
@@ -310,7 +310,7 @@ class PerformanceAnalyzer:
     def _calculate_drawdown_metrics(
         self, cumulative_returns: pd.Series
     ) -> Dict[str, float]:
-        """Calculate comprehensive drawdown metrics."""
+        """Calculate drawdown metrics."""
         # Calculate drawdowns
         peak = cumulative_returns.cummax()
         drawdown = (cumulative_returns - peak) / peak

@@ -452,7 +452,7 @@ def create_dashboard(
     weights: Optional[Dict[str, float]] = None,
     save_path: Optional[str] = None,
 ) -> plt.Figure:
-    """Create a comprehensive dashboard."""
+    """Create a dashboard."""
     fig = plt.figure(figsize=(16, 12))
 
     # Create grid specification

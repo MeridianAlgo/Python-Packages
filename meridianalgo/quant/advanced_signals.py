@@ -1,14 +1,13 @@
 """
 Advanced Quantitative Signals & Analytics
 
-Provides institutional-grade technical signals and time-series analysis tools.
+Provides technical signals and time-series analysis tools.
 """
 
 from typing import Union
 
 import numpy as np
 import pandas as pd
-from sklearn.linear_model import LinearRegression
 
 
 def hurst_exponent(ts: Union[pd.Series, np.ndarray], max_lag: int = 20) -> float:
@@ -127,11 +126,8 @@ def get_half_life(series: pd.Series) -> float:
     delta_z = delta_z.loc[common_idx]
     lagged_z = lagged_z.loc[common_idx]
 
-    X = lagged_z.values.reshape(-1, 1)
-    y = delta_z.values
-
-    model = LinearRegression().fit(X, y)
-    lam = model.coef_[0]
+    # OLS slope of the change on the lagged level (with an intercept).
+    lam = np.polyfit(lagged_z.to_numpy(), delta_z.to_numpy(), 1)[0]
 
     if lam >= 0:
         return np.inf

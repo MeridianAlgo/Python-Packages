@@ -11,8 +11,47 @@ import numpy as np
 import pandas as pd
 from scipy import stats
 from scipy.optimize import minimize
-from sklearn.decomposition import PCA
-from sklearn.linear_model import LinearRegression, Ridge
+
+from ..utils.deps import require
+
+
+class _LinearModel:
+    """Least squares regression with an intercept, optionally ridge penalized.
+
+    Matches scikit-learn's ``LinearRegression`` (``alpha=0``) and ``Ridge``
+    (intercept not penalized), so the factor models run on a core install.
+    """
+
+    def __init__(self, alpha: float = 0.0):
+        self.alpha = alpha
+        self.coef_ = None
+        self.intercept_ = 0.0
+
+    def fit(self, X, y):
+        X = np.asarray(X, dtype=float)
+        y = np.asarray(y, dtype=float)
+        x_mean = X.mean(axis=0)
+        y_mean = y.mean(axis=0)
+        Xc = X - x_mean
+        yc = y - y_mean
+        if self.alpha > 0:
+            gram = Xc.T @ Xc + self.alpha * np.eye(X.shape[1])
+            self.coef_ = np.linalg.solve(gram, Xc.T @ yc)
+        else:
+            self.coef_ = np.linalg.lstsq(Xc, yc, rcond=None)[0]
+        self.intercept_ = y_mean - x_mean @ self.coef_
+        return self
+
+    def predict(self, X):
+        return np.asarray(X, dtype=float) @ self.coef_ + self.intercept_
+
+
+def LinearRegression():  # noqa: N802 - mirrors the scikit-learn name
+    return _LinearModel()
+
+
+def Ridge(alpha: float = 1.0):  # noqa: N802
+    return _LinearModel(alpha=alpha)
 
 
 class FamaFrenchModel:
@@ -168,6 +207,7 @@ class APTModel:
         ) / return_matrix.std()
 
         # Apply PCA
+        PCA = require("sklearn.decomposition", "ml").PCA
         self.pca = PCA(n_components=self.n_factors)
         factor_returns = self.pca.fit_transform(standardized_returns.fillna(0))
 

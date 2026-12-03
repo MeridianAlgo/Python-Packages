@@ -1,7 +1,7 @@
 """
 MeridianAlgo Validation Framework
 
-Enterprise-grade validation utilities for financial data, parameters,
+validation utilities for financial data, parameters,
 and model inputs.
 """
 

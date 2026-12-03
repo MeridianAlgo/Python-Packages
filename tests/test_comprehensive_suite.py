@@ -1,5 +1,5 @@
 """
-Comprehensive test suite for MeridianAlgo package.
+Test suite for MeridianAlgo package.
 Tests core functionality, imports, and basic operations.
 """
 
@@ -136,11 +136,10 @@ class TestTechnicalIndicators:
 
     def test_bollinger_bands(self, price_series):
         """Test Bollinger Bands calculation."""
-        try:
-            bb = ma.calculate_bollinger_bands(price_series, window=20)
-            assert isinstance(bb, (pd.DataFrame, dict, tuple))
-        except (AttributeError, TypeError):
-            pytest.skip("Bollinger Bands calculation not available")
+        upper, middle, lower = ma.calculate_bollinger_bands(price_series, period=20)
+        valid = middle.dropna().index
+        assert (upper[valid] >= middle[valid]).all()
+        assert (lower[valid] <= middle[valid]).all()
 
 
 class TestPortfolioAnalysis:

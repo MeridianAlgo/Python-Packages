@@ -1,10 +1,9 @@
 """
-MeridianAlgo v7.3.0 - The Complete Quantitative Finance Platform
+MeridianAlgo, a Python library for quantitative finance.
 
-Institutional-grade Python library for quantitative finance covering portfolio
-optimization, risk management, derivatives pricing, backtesting, machine learning,
-statistical arbitrage, execution algorithms, fixed income analytics, credit risk,
-volatility modeling, Monte Carlo simulation, and portfolio insurance.
+Portfolio optimization, risk, derivatives pricing, backtesting, machine
+learning, statistical arbitrage, execution algorithms, fixed income, credit
+risk, volatility models, Monte Carlo simulation, and portfolio insurance.
 
 Top-level names are imported lazily (PEP 562): `import meridianalgo` stays fast
 and never drags heavy optional deps (torch, sklearn, statsmodels) onto the base
@@ -14,7 +13,7 @@ install. A submodule is only imported the first time you touch a name it owns.
 import importlib
 from typing import Any, Dict, Tuple
 
-__version__ = "7.3.0"
+__version__ = "7.4.0"
 
 from .utils.logging import setup_logger
 
@@ -147,8 +146,22 @@ _GROUPS: Dict[str, Tuple[str, list]] = {
             "rolling_beta",
             "summary_stats",
             "tearsheet",
+            "format_stats",
         ],
     ),
+    "datasets": (".datasets", ["sample_ohlcv", "sample_prices", "sample_returns"]),
+    "sizing": (
+        ".sizing",
+        [
+            "equal_weights",
+            "inverse_volatility_weights",
+            "normalize_weights",
+            "shrinkage_covariance",
+            "volatility_target",
+        ],
+    ),
+    "vectorized": (".vectorized", ["BacktestResult", "backtest_weights"]),
+    "versions": ("._versions", ["get_versions", "show_versions"]),
     "returns": (
         ".utils.returns",
         [
@@ -346,6 +359,20 @@ __all__ = [
     "rolling_sortino",
     "rolling_drawdown",
     "rolling_beta",
+    "format_stats",
+    # Sample data
+    "sample_prices",
+    "sample_returns",
+    "sample_ohlcv",
+    # Position sizing
+    "equal_weights",
+    "inverse_volatility_weights",
+    "normalize_weights",
+    "volatility_target",
+    "shrinkage_covariance",
+    # Vectorized backtest
+    "backtest_weights",
+    "BacktestResult",
     # Return series utilities
     "to_returns",
     "to_prices",
@@ -359,6 +386,8 @@ __all__ = [
     # Registry and errors
     "ModuleRegistry",
     "MissingDependencyError",
+    "show_versions",
+    "get_versions",
 ]
 
 # Append technical indicator function names (RSI, MACD, SMA, ...) to the public API.

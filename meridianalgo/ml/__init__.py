@@ -43,7 +43,7 @@ from .validation import (
     WalkForwardValidator,
 )
 
-# Aliases for backward compatibility and institutional standards
+# Aliases kept for backward compatibility
 WalkForwardOptimizer = WalkForwardValidator
 TimeSeriesCV = PurgedCrossValidator
 FeatureGenerator = BaseFeatureGenerator

@@ -1,12 +1,11 @@
 """
 MeridianAlgo Advanced Risk Management Module
 
-Comprehensive risk management and analysis including advanced VaR methods,
+Risk management and analysis including advanced VaR methods,
 stress testing, scenario analysis, and risk budgeting. Integrates concepts from
 PyPortfolioOpt, RiskMetrics, and other leading risk management libraries.
 """
 
-import warnings
 from typing import Any, Dict, Optional, Union
 
 import numpy as np
@@ -14,10 +13,6 @@ import pandas as pd
 from scipy import optimize
 from scipy.stats import norm
 from scipy.stats import t as t_dist
-
-# Suppress warnings
-warnings.filterwarnings("ignore", category=RuntimeWarning)
-warnings.filterwarnings("ignore", category=FutureWarning)
 
 # Check for optional dependencies
 try:
@@ -385,7 +380,7 @@ class AdvancedVaR:
 
 class StressTesting:
     """
-    Comprehensive stress testing and scenario analysis.
+    Stress testing and scenario analysis.
 
     Features:
     - Historical stress scenarios

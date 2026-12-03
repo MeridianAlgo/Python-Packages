@@ -1,5 +1,5 @@
 """
-Comprehensive tests for data infrastructure components.
+Tests for data infrastructure components.
 """
 
 import os
@@ -47,14 +47,16 @@ class TestDataProviders:
         start_date = datetime.now() - timedelta(days=30)
         end_date = datetime.now()
 
+        from meridianalgo.data.models import DataRequest
+
+        request = DataRequest(symbols=symbols, start_date=start_date, end_date=end_date)
         try:
-            data = provider.get_historical_data(symbols, start_date, end_date)
-            assert isinstance(data, pd.DataFrame)
-            assert len(data) > 0
-            assert "AAPL" in data.columns or "Close" in data.columns
+            response = provider.get_historical_data(request)
         except Exception as e:
-            # Skip if network issues or API limits
-            pytest.skip(f"Data provider test skipped: {e}")
+            # Network failures and rate limits are outside the library's control.
+            pytest.skip(f"Yahoo Finance unreachable: {e}")
+        assert isinstance(response.data, pd.DataFrame)
+        assert len(response.data) > 0
 
     def test_data_provider_interface(self):
         """Test data provider interface compliance."""

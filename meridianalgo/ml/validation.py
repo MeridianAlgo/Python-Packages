@@ -4,7 +4,6 @@ Implements walk-forward analysis, purged cross-validation, and advanced validati
 """
 
 import logging
-import warnings
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 from typing import Any, Dict, Iterator, List, Optional, Tuple
@@ -18,9 +17,8 @@ try:
     SKLEARN_AVAILABLE = True
 except ImportError:
     SKLEARN_AVAILABLE = False
-    warnings.warn(
-        "Scikit-learn not available. Some validation features will be limited.",
-        stacklevel=2,
+    logging.getLogger(__name__).debug(
+        "Scikit-learn not available. Some validation features will be limited."
     )
 
 logger = logging.getLogger(__name__)

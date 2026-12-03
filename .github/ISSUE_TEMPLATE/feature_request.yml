@@ -1,0 +1,22 @@
+name: Feature request
+description: Suggest a new function, model, or improvement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do
+      description: Describe the task, not the solution. What is hard or impossible today?
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API
+      description: How would you like to call it? A short code sketch helps.
+      render: python
+  - type: textarea
+    id: references
+    attributes:
+      label: References
+      description: Papers, textbooks, or other libraries that do this, if any.

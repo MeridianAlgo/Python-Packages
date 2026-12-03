@@ -1,7 +1,7 @@
 """
-Institutional-grade portfolio management module for MeridianAlgo.
+portfolio management module for MeridianAlgo.
 
-This module provides comprehensive portfolio management capabilities including:
+This module provides portfolio management capabilities including:
 - Advanced optimization algorithms (Black-Litterman, Risk Parity, HRP)
 - Risk management system with VaR, CVaR, and stress testing
 - Transaction cost optimization and tax-loss harvesting

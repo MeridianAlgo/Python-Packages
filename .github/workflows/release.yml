@@ -1,0 +1,61 @@
+name: Release
+
+# To release: bump __version__ in meridianalgo/__init__.py, add a CHANGELOG
+# entry, push to main, then push a tag with the same number (v7.4.0).
+# Nothing is published unless every CI job passes on the tagged commit.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    name: CI
+    uses: ./.github/workflows/ci.yml
+
+  verify-tag:
+    name: Tag matches version
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          version=$(sed -n 's/^__version__ = "\(.*\)"/\1/p' meridianalgo/__init__.py)
+          echo "package version: $version, tag: $GITHUB_REF_NAME"
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match package version $version"
+            exit 1
+          fi
+
+  publish:
+    name: Publish to PyPI
+    needs: [checks, verify-tag]
+    runs-on: ubuntu-latest
+    steps:
+      # The wheel and sdist built and smoke tested by the CI build job.
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          password: ${{ secrets.PYPI_API_TOKEN }}
+          skip-existing: true
+
+  github-release:
+    name: GitHub release
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+      - uses: softprops/action-gh-release@v2
+        with:
+          name: MeridianAlgo ${{ github.ref_name }}
+          files: dist/*
+          generate_release_notes: true
